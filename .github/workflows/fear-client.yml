@@ -2,10 +2,7 @@ name: Fear Client mod
 
 on:
   push:
-    branches: [ Mega-checkpoint ]
-    paths:
-      - 'fear-client/**'
-      - '.github/workflows/fear-client.yml'
+    branches: [ '**' ]
   workflow_dispatch:
 
 jobs:
