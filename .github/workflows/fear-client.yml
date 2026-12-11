@@ -23,18 +23,17 @@ jobs:
       - name: Compile the renderer core
         run: |
           mkdir -p out
-          javac -d out $(find fear-client/src/main/java/net/fearlauncher/fearclient/renderer \
+          javac -d out $(find src/main/java/net/fearlauncher/fearclient/renderer \
               -maxdepth 1 -name '*.java' \
               ! -name 'WorldBlockView.java' ! -name 'GpuSectionRenderer.java')
           java -cp out net.fearlauncher.fearclient.renderer.MesherCheck
 
       - name: Build the mod
-        working-directory: fear-client
         run: gradle build --no-daemon --stacktrace
 
       - name: Upload the jar
         uses: actions/upload-artifact@v4
         with:
           name: fear-client
-          path: fear-client/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: warn
