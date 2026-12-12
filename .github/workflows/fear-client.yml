@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -37,3 +39,21 @@ jobs:
           name: fear-client
           path: build/libs/*.jar
           if-no-files-found: warn
+
+      # One release tag per branch, holding that branch's jar. The launcher asks for
+      # /releases/download/<mc-version>/fear-client.jar, so the version is the tag.
+      - name: Publish this branch's jar
+        if: github.ref_name != 'main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER="${GITHUB_REF_NAME#mc-}"
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          echo "branch ${GITHUB_REF_NAME} -> tag ${VER}, jar ${JAR}"
+          gh release delete "$VER" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$VER" "$JAR#fear-client.jar" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Fear Client $VER" \
+            --notes "Renderer for Minecraft $VER. Built from branch ${GITHUB_REF_NAME}."
+        
