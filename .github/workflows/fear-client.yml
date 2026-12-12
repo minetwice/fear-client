@@ -50,9 +50,12 @@ jobs:
           set -euo pipefail
           VER="${GITHUB_REF_NAME#mc-}"
           JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          # the launcher asks for one fixed name, so the version lives in the tag and not the file
+          cp "$JAR" build/libs/fear-client.jar
+          JAR=build/libs/fear-client.jar
           echo "branch ${GITHUB_REF_NAME} -> tag ${VER}, jar ${JAR}"
           gh release delete "$VER" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$VER" "$JAR#fear-client.jar" \
+          gh release create "$VER" "$JAR" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Fear Client $VER" \
             --notes "Renderer for Minecraft $VER. Built from branch ${GITHUB_REF_NAME}."
