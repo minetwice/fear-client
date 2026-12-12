@@ -60,12 +60,34 @@ public final class GpuSectionRenderer implements SectionRenderer {
         try {
             /* The chunk pipeline already exists in vanilla: solid terrain, with the chunk vertex
                format and the atlas sampler. Reusing it means no new GLSL and no new pipeline
-               registration - the geometry just arrives from a different place. */
-            mPipeline = RenderPipelines.SOLID_TERRAIN;
+               registration - the geometry just arrives from a different place.
+
+               Its field name is not stable. 1.21.11 calls it SOLID_TERRAIN; earlier 1.21.x has it
+               under a different name, and pinning one spelling is what made this file fail on
+               1.21.10 with "cannot find symbol: variable SOLID_TERRAIN". Looking the candidates up
+               by name lets one source serve the whole range instead of one file per version. */
+            mPipeline = findTerrainPipeline();
             mReady = mPipeline != null;
         } catch (Throwable t) {
             mReady = false;
         }
+    }
+
+    /** The first terrain pipeline this version actually has. */
+    private static RenderPipeline findTerrainPipeline() {
+        String[] candidates = {
+                "SOLID_TERRAIN", "TERRAIN", "SOLID", "SOLID_BLOCK", "CUTOUT_MIPPED"
+        };
+        for (String name : candidates) {
+            try {
+                java.lang.reflect.Field f = RenderPipelines.class.getField(name);
+                Object v = f.get(null);
+                if (v instanceof RenderPipeline) return (RenderPipeline) v;
+            } catch (Throwable ignored) {
+                // not this version's name
+            }
+        }
+        return null;
     }
 
     @Override
