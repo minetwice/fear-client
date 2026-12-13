@@ -19,6 +19,17 @@ loom {
     }
 }
 
+repositories {
+    /* Mojang ships its own patched LWJGL builds here - lwjgl-freetype:3.4.1-mojang-2.15.0.3 among
+       them - and they are not on Maven Central or Fabric's mirror. 26.2 could not resolve it
+       without this. */
+    maven {
+        name = 'Mojang'
+        url = 'https://libraries.minecraft.net/'
+    }
+    mavenCentral()
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     /* No mappings block - the game's own names are the names.
