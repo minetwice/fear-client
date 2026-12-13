@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 
 import net.fearlauncher.fearclient.renderer.FearPipeline;
 import net.fearlauncher.fearclient.renderer.RendererFactory;
-import net.fearlauncher.fearclient.renderer.WorldBlockView;
 
 /**
  * Fear Client: the rendering engine behind Fear Launcher.
@@ -24,7 +23,6 @@ public class FearClient implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("FearClient");
 
     private static FearPipeline sPipeline;
-    private static WorldBlockView sView;
     private static int sLogTimer;
 
     @Override
@@ -32,7 +30,6 @@ public class FearClient implements ClientModInitializer {
         LOG.info("Fear Client loading");
         try {
             sPipeline = new FearPipeline(4096, 512, 2048);
-            sView = new WorldBlockView();
             sPipeline.setRenderer(RendererFactory.create());
             sPipeline.init();
             LOG.info("renderer: {}", RendererFactory.gpuAvailable()
@@ -45,5 +42,4 @@ public class FearClient implements ClientModInitializer {
     }
 
     public static FearPipeline pipeline() { return sPipeline; }
-    public static WorldBlockView view() { return sView; }
 }
