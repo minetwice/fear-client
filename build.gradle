@@ -18,7 +18,9 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
+    /* 26.1 and later ship unobfuscated, with parameter names already in place - there is no
+       mapping file to fetch, which is exactly why loom failed with "Failed to find official
+       mojang mappings for 26.3". The game's own names are the names, so nothing is mapped. */
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 
