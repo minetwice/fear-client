@@ -35,6 +35,13 @@ dependencies {
     /* No mappings block - the game's own names are the names.
        implementation, not modImplementation: nothing is remapped on this plugin. */
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    /* 26.2's client jar names a Mojang-patched freetype build that is not on any repository loom
+       can reach: org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3. Nothing in this mod uses it -
+       there is no text rendering in the renderer - so it is excluded rather than chased. */
+    configurations.configureEach {
+        exclude group: 'org.lwjgl', module: 'lwjgl-freetype'
+    }
 }
 
 processResources {
