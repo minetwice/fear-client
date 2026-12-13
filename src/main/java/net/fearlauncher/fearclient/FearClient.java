@@ -1,8 +1,6 @@
 package net.fearlauncher.fearclient;
 
 import net.fabricmc.api.ClientModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import net.fearlauncher.fearclient.renderer.FearPipeline;
 import net.fearlauncher.fearclient.renderer.RendererFactory;
@@ -21,7 +19,6 @@ import net.fearlauncher.fearclient.renderer.WorldBlockView;
  */
 public class FearClient implements ClientModInitializer {
     public static final String MOD_ID = "fearclient";
-    public static final Logger LOG = LoggerFactory.getLogger("FearClient");
 
     private static FearPipeline sPipeline;
     private static WorldBlockView sView;
@@ -29,17 +26,17 @@ public class FearClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOG.info("Fear Client loading");
+        System.out.println("[FearClient] loading");
         try {
             sPipeline = new FearPipeline(4096, 512, 2048);
             sView = new WorldBlockView();
             sPipeline.setRenderer(RendererFactory.create());
             sPipeline.init();
-            LOG.info("renderer: {}", RendererFactory.gpuAvailable()
-                    ? "gpu" : "no-op (not supported on this version)");
+            System.out.println("[FearClient] renderer: " + (RendererFactory.gpuAvailable()
+                    ? "gpu" : "no-op (not supported on this version)"));
         } catch (Throwable t) {
             // a renderer that will not start must not take the game with it
-            LOG.warn("pipeline unavailable, the game runs as it did", t);
+            System.out.println("[FearClient] pipeline unavailable: " + t);
             sPipeline = null;
         }
     }
