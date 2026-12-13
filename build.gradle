@@ -1,5 +1,8 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    /* net.fabricmc.fabric-loom, not the -remap variant: 26.1 and later ship unobfuscated, so
+       there is no mapping file to fetch and nothing to remap. This is also why the -remap plugin
+       failed with "Failed to find official mojang mappings for 26.3". */
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
 
@@ -18,8 +21,9 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    /* No mappings block - the game's own names are the names.
+       implementation, not modImplementation: nothing is remapped on this plugin. */
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 
 processResources {
