@@ -60,10 +60,12 @@ public abstract class TitleScreenMixin extends Screen {
             int markX = (w - markW) / 2;
             int markY = h / 4;
 
-            g.pose().pushPose();
-            g.pose().scale(3.0f, 3.0f, 1.0f);
+            /* 1.21.11's GuiGraphics.pose() is a Matrix3x2fStack: pushMatrix/scale(x,y)/popMatrix,
+               not the 3D pose stack the older screens used. */
+            g.pose().pushMatrix();
+            g.pose().scale(3.0f, 3.0f);
             g.drawString(this.font, mark, (int) (markX / 3), (int) (markY / 3), ACCENT, false);
-            g.pose().popPose();
+            g.pose().popMatrix();
 
             int ruleY = markY + 30;
             g.fill(w / 2 - 60, ruleY, w / 2 + 60, ruleY + 1, ACCENT);
