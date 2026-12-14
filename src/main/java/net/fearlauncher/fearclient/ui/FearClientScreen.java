@@ -43,7 +43,10 @@ public class FearClientScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        this.renderBackground(g, mouseX, mouseY, delta);
+        /* super.render draws the background and the widgets, and it does the blur exactly once.
+           Calling renderBackground first as well made it twice, and 1.21.11 refuses that outright:
+           "Can only blur once per frame". Text goes on top of what super drew. */
+        super.render(g, mouseX, mouseY, delta);
 
         int cx = this.width / 2;
         int y = this.height / 2 - 70;
@@ -63,8 +66,6 @@ public class FearClientScreen extends Screen {
                     + (net.fearlauncher.fearclient.renderer.RendererFactory.gpuAvailable()
                         ? "gpu" : "no-op"), cx, y, 0xC0C0C0);
         }
-
-        super.render(g, mouseX, mouseY, delta);
     }
 
     @Override
