@@ -29,6 +29,10 @@ public class FearClientScreen extends Screen {
 
     @Override
     protected void init() {
+        /* super.init() is what gives the screen its font. Skipping it left this.font null, and the
+           first drawCenteredString in render threw - a crash the moment the button was pressed. */
+        super.init();
+
         int cx = this.width / 2;
         int y = this.height / 2 + 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"),
