@@ -53,6 +53,22 @@ public abstract class TitleScreenMixin extends Screen {
             // the mark, top-left under the button
             g.fill(0, 26, w, 27, ACCENT);
 
+            // the mark: the word, a rule, and a thin outline so it reads on any panorama
+            String mark = "FEAR";
+            String sub  = "C L I E N T";
+            int markW = this.font.width(mark);
+            int markX = (w - markW) / 2;
+            int markY = h / 4;
+
+            g.pose().pushPose();
+            g.pose().scale(3.0f, 3.0f, 1.0f);
+            g.drawString(this.font, mark, (int) (markX / 3), (int) (markY / 3), ACCENT, false);
+            g.pose().popPose();
+
+            int ruleY = markY + 30;
+            g.fill(w / 2 - 60, ruleY, w / 2 + 60, ruleY + 1, ACCENT);
+            g.drawCenteredString(this.font, sub, w / 2, ruleY + 6, DIM);
+
             // footer
             g.drawString(this.font, "FEAR LAUNCHER", 4, h - 14, ACCENT, false);
             g.drawString(this.font, "fear client", w - 4 - this.font.width("fear client"),
