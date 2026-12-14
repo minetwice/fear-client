@@ -8,17 +8,22 @@ import net.minecraft.network.chat.Component;
 import net.fearlauncher.fearclient.renderer.FearPipeline;
 
 /**
- * The screen behind the Fear Client button on the title screen.
+ * Fear Client's dashboard.
  *
- * <p>It shows what the renderer is actually doing - how many sections have meshes, how many are
- * waiting, how many were dropped, and the per-frame upload budget - because those numbers are the
- * only honest answer to "is this doing anything". A settings screen that shows nothing but
- * toggles would be pretending.
+ * <p>Red on black, the launcher's own colours, so the screen reads as part of the launcher rather
+ * than as a mod bolted onto Minecraft.
  *
- * <p>Everything on it is read-only for now. The renderer has no settings worth exposing until the
- * GPU path has been seen running on a device.
+ * <p>The numbers are the point: sections stored, queued, dropped and the upload budget are the
+ * only honest answer to whether the renderer is doing anything, and a dashboard that shows nothing
+ * but toggles would be pretending.
  */
 public class FearClientScreen extends Screen {
+
+    private static final int BG      = 0xF00A0A0A;   // near-black, slightly transparent
+    private static final int PANEL   = 0xFF140606;
+    private static final int ACCENT  = 0xFFE01B1B;   // launcher red
+    private static final int TEXT    = 0xFFEDEDED;
+    private static final int DIM     = 0xFF9A8F8F;
 
     private final Screen mParent;
 
@@ -29,43 +34,55 @@ public class FearClientScreen extends Screen {
 
     @Override
     protected void init() {
-        /* super.init() is what gives the screen its font. Skipping it left this.font null, and the
-           first drawCenteredString in render threw - a crash the moment the button was pressed. */
         super.init();
 
         int cx = this.width / 2;
-        int y = this.height / 2 + 40;
         this.addRenderableWidget(Button.builder(Component.literal("Done"),
                 b -> this.minecraft.setScreen(mParent))
-                .bounds(cx - 100, y, 200, 20)
+                .bounds(cx - 60, this.height - 40, 120, 20)
                 .build());
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        /* super.render draws the background and the widgets, and it does the blur exactly once.
-           Calling renderBackground first as well made it twice, and 1.21.11 refuses that outright:
-           "Can only blur once per frame". Text goes on top of what super drew. */
+        /* Background first, then the widgets, then text - and the blur happens exactly once,
+           inside super.render. Doing it here as well is what 1.21.11 refuses. */
+        g.fill(0, 0, this.width, this.height, BG);
         super.render(g, mouseX, mouseY, delta);
 
         int cx = this.width / 2;
-        int y = this.height / 2 - 70;
 
-        g.drawCenteredString(this.font, "Fear Client", cx, y, 0xFFFFFF);
-        y += 26;
+        // header bar
+        g.fill(0, 0, this.width, 28, PANEL);
+        g.fill(0, 27, this.width, 28, ACCENT);
+        g.drawCenteredString(this.font, "FEAR CLIENT", cx, 9, ACCENT);
 
+        // left panel
+        int panelW = 190, panelH = 110;
+        int px = cx - panelW / 2, py = 52;
+        g.fill(px, py, px + panelW, py + panelH, PANEL);
+        g.fill(px, py, px + 2, py + panelH, ACCENT);
+
+        int y = py + 12;
         FearPipeline p = net.fearlauncher.fearclient.FearClient.pipeline();
         if (p == null) {
-            g.drawCenteredString(this.font, "Renderer unavailable on this version", cx, y, 0xFF8080);
+            g.drawCenteredString(this.font, "renderer unavailable", cx, y + 40, 0xFFE01B1B);
         } else {
-            g.drawCenteredString(this.font, "sections stored  " + p.stored(), cx, y, 0xC0C0C0); y += 14;
-            g.drawCenteredString(this.font, "queued          " + p.queued(), cx, y, 0xC0C0C0); y += 14;
-            g.drawCenteredString(this.font, "dropped         " + p.dropped(), cx, y, 0xC0C0C0); y += 14;
-            g.drawCenteredString(this.font, "upload budget   " + p.budget(), cx, y, 0xC0C0C0); y += 14;
-            g.drawCenteredString(this.font, "renderer        "
-                    + (net.fearlauncher.fearclient.renderer.RendererFactory.gpuAvailable()
-                        ? "gpu" : "no-op"), cx, y, 0xC0C0C0);
+            row(g, cx, y, "sections", String.valueOf(p.stored()));      y += 18;
+            row(g, cx, y, "queued",   String.valueOf(p.queued()));      y += 18;
+            row(g, cx, y, "dropped",  String.valueOf(p.dropped()));     y += 18;
+            row(g, cx, y, "budget",   String.valueOf(p.budget()));      y += 18;
+            row(g, cx, y, "renderer",
+                    net.fearlauncher.fearclient.renderer.RendererFactory.gpuAvailable()
+                            ? "gpu" : "no-op");
         }
+
+        g.drawCenteredString(this.font, "Fear Launcher", cx, this.height - 56, DIM);
+    }
+
+    private void row(GuiGraphics g, int cx, int y, String label, String value) {
+        g.drawString(this.font, label, cx - 82, y, DIM, false);
+        g.drawString(this.font, value, cx + 82 - this.font.width(value), y, TEXT, false);
     }
 
     @Override
