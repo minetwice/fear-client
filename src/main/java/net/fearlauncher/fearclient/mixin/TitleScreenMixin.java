@@ -1,5 +1,6 @@
 package net.fearlauncher.fearclient.mixin;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -13,27 +14,49 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.fearlauncher.fearclient.ui.FearClientScreen;
 
 /**
- * Adds the Fear Client button to the title screen.
+ * Fear Client on the title screen: a red-and-black backdrop, the launcher's mark, and a button in
+ * the corner rather than in the menu.
  *
- * <p>Injected at the end of init so vanilla has already laid out its own buttons; this one goes
- * in the corner rather than in the middle of the menu, where it would push the real buttons
- * around and look like the mod owns the screen.
+ * <p>Drawn behind and after vanilla rather than replacing its widgets. Replacing them means
+ * reimplementing singleplayer, multiplayer, options and quit, and every mod that adds a button to
+ * this screen would break. Drawing over the backdrop and adding one widget of our own keeps every
+ * other button working while the screen still reads as ours.
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
+
+    private static final int ACCENT = 0xFFE01B1B;
+    private static final int DIM    = 0xFF8A8080;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
     @Inject(method = "init", at = @At("RETURN"))
     private void fearClientButton(CallbackInfo ci) {
         try {
-            Button b = Button.builder(Component.literal("Fear Client"),
+            this.addRenderableWidget(Button.builder(Component.literal("Fear Client"),
                     btn -> this.minecraft.setScreen(new FearClientScreen(this)))
-                    .bounds(4, 4, 90, 20)
-                    .build();
-            this.addRenderableWidget(b);
+                    .bounds(4, 4, 96, 20)
+                    .build());
         } catch (Throwable ignored) {
             // a missing button is not a reason to break the title screen
         }
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void fearBackdrop(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        try {
+            int w = this.width, h = this.height;
+            // a vertical wash, darker at the top and bottom, so the vanilla panorama reads as ours
+            g.fillGradient(0, 0, w, h / 3, 0xC0000000, 0x00FFFFFF);
+            g.fillGradient(0, h - h / 3, w, h, 0x00FFFFFF, 0xD0000000);
+
+            // the mark, top-left under the button
+            g.fill(0, 26, w, 27, ACCENT);
+
+            // footer
+            g.drawString(this.font, "FEAR LAUNCHER", 4, h - 14, ACCENT, false);
+            g.drawString(this.font, "fear client", w - 4 - this.font.width("fear client"),
+                    h - 14, DIM, false);
+        } catch (Throwable ignored) {}
     }
 }
