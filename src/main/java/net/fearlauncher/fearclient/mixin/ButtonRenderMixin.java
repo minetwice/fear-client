@@ -1,6 +1,7 @@
 package net.fearlauncher.fearclient.mixin;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,22 +14,23 @@ import net.fearlauncher.fearclient.ui.FearTheme;
 /**
  * Every button in the game draws on a Fear card.
  *
- * <p>The vanilla sprite is transparent, so without this a button is a label floating on whatever is
- * behind it - which is fine on the title screen, where the cards are drawn by hand, and broken
- * everywhere else. Injecting at the head of the widget's own render puts the card under the label
- * on every screen at once: options, the pause menu, mod lists, server lists, every screen a mod
- * adds.
+ * <p>Targets AbstractWidget, not Button: renderWidget lives on the widget base class, and asking
+ * Button for it failed at runtime with "could not find any targets matching method_48579" - the
+ * build compiled because the name resolves against the mappings, but the method is inherited, not
+ * declared, and Mixin looks for the declaration.
  *
- * <p>The card is drawn here and not in each screen because a screen that forgets is a screen that
- * looks broken, and there are too many to remember.
+ * <p>require = 0 on purpose. A card is decoration; a missing card is a plain button, and a failed
+ * injection is a game that will not start. Decoration must never be able to stop the game.
  */
-@Mixin(Button.class)
+@Mixin(AbstractWidget.class)
 public class ButtonRenderMixin {
 
-    @Inject(method = "renderWidget", at = @At("HEAD"))
+    @Inject(method = "renderWidget", at = @At("HEAD"), require = 0)
     private void fearCard(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
-            Button self = (Button) (Object) this;
+            if (!((Object) this instanceof Button)) return;
+
+            AbstractWidget self = (AbstractWidget) (Object) this;
             int x = self.getX(), y = self.getY();
             int w = self.getWidth(), h = self.getHeight();
             boolean hot = self.active
