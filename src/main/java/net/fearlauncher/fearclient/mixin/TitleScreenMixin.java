@@ -13,48 +13,68 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.fearlauncher.fearclient.ui.FearClientScreen;
+import net.fearlauncher.fearclient.ui.FearTheme;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The title screen in the launcher's colours: a black field, a rail of cards down the right, and
- * the mark on the left.
+ * The title screen laid out the way the reference does it, in the launcher's colours.
  *
- * <p>The vanilla button sprite is transparent, so what a player sees is the card drawn here and the
- * button's own label on top of it. That is the only way to get a card shape without reimplementing
- * the button - the widget still owns the click, the focus ring and the label.
+ * <p>The rhythm is the point: one full-width call to action, then rows of two, then a wide one, then
+ * a card at the bottom. A stack of identical buttons is what vanilla does and what every client that
+ * copies vanilla does; the rhythm is what makes the screen look designed.
  *
- * <p>Buttons are moved, not replaced: setX/setY/setWidth on the widgets already on the screen. Every
- * mod that adds a button here keeps working.
+ * <p>Vanilla's buttons are moved into that rhythm, never replaced - setX/setY/setWidth on the
+ * widgets already there. Singleplayer, multiplayer, options and quit keep their own behaviour, and
+ * so does every button a mod adds to this screen.
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
 
-    private static final int BG      = 0xFF050505;
-    private static final int CARD    = 0xFF121012;
-    private static final int CARD_HI = 0xFF2A1010;
-    private static final int EDGE    = 0xFF3A2A2A;
-    private static final int ACCENT  = 0xFFE01B1B;
-    private static final int TEXT    = 0xFFE8E4E4;
-    private static final int DIM     = 0xFF7A7070;
-
-    private static final int COL_W = 200;
-    private static final int BTN_H = 26;
-    private static final int GAP   = 7;
+    private static final int W        = 300;   // content width
+    private static final int CTA_H    = 30;
+    private static final int BTN_H    = 24;
+    private static final int GAP      = 8;
+    private static final int COL_GAP  = 6;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
     @Inject(method = "init", at = @At("RETURN"))
     private void fearLayout(CallbackInfo ci) {
         try {
-            int cx = this.width / 2;
-            int colX = cx + 50;
-            int y = this.height / 2 - 56;
-
+            List<Button> buttons = new ArrayList<>();
             for (GuiEventListener child : this.children()) {
-                if (child instanceof Button b) {
-                    b.setX(colX);
-                    b.setWidth(COL_W);
-                    b.setY(y);
+                if (child instanceof Button b) buttons.add(b);
+            }
+
+            int left = (this.width - W) / 2;
+            int y = this.height / 2 - 40;
+
+            int i = 0;
+            while (i < buttons.size()) {
+                int remaining = buttons.size() - i;
+
+                if (i == 0) {
+                    // the call to action: full width, taller
+                    Button b = buttons.get(i);
+                    b.setX(left); b.setWidth(W); b.setY(y); b.setHeight(CTA_H);
+                    y += CTA_H + GAP;
+                    i++;
+                } else if (remaining >= 2 && remaining != 3) {
+                    // a row of two
+                    int half = (W - COL_GAP) / 2;
+                    Button a = buttons.get(i), b = buttons.get(i + 1);
+                    a.setX(left); a.setWidth(half); a.setY(y); a.setHeight(BTN_H);
+                    b.setX(left + half + COL_GAP); b.setWidth(half); b.setY(y); b.setHeight(BTN_H);
                     y += BTN_H + GAP;
+                    i += 2;
+                } else {
+                    // a wide one
+                    Button b = buttons.get(i);
+                    b.setX(left); b.setWidth(W); b.setY(y); b.setHeight(BTN_H);
+                    y += BTN_H + GAP;
+                    i++;
                 }
             }
 
@@ -69,50 +89,32 @@ public abstract class TitleScreenMixin extends Screen {
     private void fearBackdrop(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
             int w = this.width, h = this.height;
-            int cx = w / 2;
-            int colX = cx + 50;
+            g.fill(0, 0, w, h, FearTheme.BG);
 
-            g.fill(0, 0, w, h, BG);
-
-            // profile card, top-left
-            g.fill(10, 10, 190, 46, CARD);
-            g.fill(10, 10, 12, 46, ACCENT);
-            g.drawString(this.font, "FEAR LAUNCHER", 20, 18, TEXT, false);
-            g.drawString(this.font, "ready", 20, 31, DIM, false);
-
-            // the mark, left of the menu
-            String mark = "FEAR";
-            String sub  = "C L I E N T";
-            int markW = this.font.width(mark) * 3;
-            int markX = colX - 46 - markW;
-            int markY = h / 2 - 46;
+            // banner, top centre
+            int bw = 260, bx = (w - bw) / 2, by = 34;
+            g.fill(bx, by, bx + bw, by + 46, FearTheme.CARD);
+            g.fill(bx, by, bx + bw, by + 2, FearTheme.ACCENT);
 
             g.pose().pushMatrix();
-            g.pose().scale(3.0f, 3.0f);
-            g.drawString(this.font, mark, markX / 3, markY / 3, ACCENT, false);
+            g.pose().scale(2.0f, 2.0f);
+            int tw = this.font.width("FEAR CLIENT");
+            g.drawString(this.font, "FEAR CLIENT", bx / 2 + (bw - tw) / 2, (by + 12) / 2,
+                    FearTheme.ACCENT, false);
             g.pose().popMatrix();
 
-            g.fill(markX, markY + 34, markX + markW, markY + 35, ACCENT);
-            g.drawString(this.font, sub, markX, markY + 42, DIM, false);
+            g.drawCenteredString(this.font, "fear launcher", w / 2, by + 32, FearTheme.DIM);
 
-            // cards behind the menu
-            int y = h / 2 - 56;
-            for (GuiEventListener child : this.children()) {
-                if (child instanceof Button b && b.getX() == colX) {
-                    boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
-                            && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
-                    int cardW = b.getWidth();
-                    int cardH = b.getHeight() + 4;
-                    g.fill(b.getX() - 10, b.getY() - 2, b.getX() + cardW + 10, b.getY() - 2 + cardH,
-                            hot ? CARD_HI : CARD);
-                    g.fill(b.getX() - 10, b.getY() - 2, b.getX() - 8, b.getY() - 2 + cardH,
-                            hot ? ACCENT : EDGE);
-                }
-            }
+            // promo card, bottom
+            int pw = W, px = (w - pw) / 2, py = h - 92;
+            g.fill(px, py, px + pw, py + 44, FearTheme.CARD);
+            g.fill(px, py, px + 2, py + 44, FearTheme.ACCENT);
+            g.drawString(this.font, "FEAR LAUNCHER", px + 12, py + 8, FearTheme.TEXT, false);
+            g.drawString(this.font, "renderer built in - open Fear Client above",
+                    px + 12, py + 24, FearTheme.DIM, false);
 
-            g.drawString(this.font, "FEAR LAUNCHER", 4, h - 14, ACCENT, false);
             g.drawString(this.font, "fear client", w - 4 - this.font.width("fear client"),
-                    h - 14, DIM, false);
+                    h - 14, FearTheme.DIM, false);
         } catch (Throwable ignored) {}
     }
 }
