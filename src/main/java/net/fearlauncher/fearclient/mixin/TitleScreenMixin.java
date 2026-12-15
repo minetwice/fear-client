@@ -1,7 +1,6 @@
 package net.fearlauncher.fearclient.mixin;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,27 +15,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.fearlauncher.fearclient.ui.FearClientScreen;
 
 /**
- * The title screen, rebuilt around the launcher's colours.
+ * The title screen in the launcher's colours: a black field, a rail of cards down the right, and
+ * the mark on the left.
  *
- * <p>The panorama is covered rather than removed: a flat black field with a red seam down the
- * middle, the mark on the left, and the menu moved to the right as a single column. Feather and
- * the launchers that look like it do the same thing - the background stops competing with the
- * buttons, and the buttons stop sitting in the middle of the screen where nothing lines up.
+ * <p>The vanilla button sprite is transparent, so what a player sees is the card drawn here and the
+ * button's own label on top of it. That is the only way to get a card shape without reimplementing
+ * the button - the widget still owns the click, the focus ring and the label.
  *
- * <p>The vanilla buttons are moved, not replaced. Replacing them means reimplementing singleplayer,
- * multiplayer, options and quit, and every mod that adds a button here would break with it.
+ * <p>Buttons are moved, not replaced: setX/setY/setWidth on the widgets already on the screen. Every
+ * mod that adds a button here keeps working.
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
 
-    private static final int BG     = 0xFF080808;
-    private static final int PANEL  = 0xFF101010;
-    private static final int ACCENT = 0xFFE01B1B;
-    private static final int DIM    = 0xFF7A7070;
+    private static final int BG      = 0xFF050505;
+    private static final int CARD    = 0xFF121012;
+    private static final int CARD_HI = 0xFF2A1010;
+    private static final int EDGE    = 0xFF3A2A2A;
+    private static final int ACCENT  = 0xFFE01B1B;
+    private static final int TEXT    = 0xFFE8E4E4;
+    private static final int DIM     = 0xFF7A7070;
 
-    private static final int COL_W  = 180;
-    private static final int BTN_H  = 20;
-    private static final int GAP    = 6;
+    private static final int COL_W = 200;
+    private static final int BTN_H = 26;
+    private static final int GAP   = 7;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
@@ -44,10 +46,9 @@ public abstract class TitleScreenMixin extends Screen {
     private void fearLayout(CallbackInfo ci) {
         try {
             int cx = this.width / 2;
-            int colX = cx + 40;
-            int y = this.height / 2 - 60;
+            int colX = cx + 50;
+            int y = this.height / 2 - 56;
 
-            // the vanilla menu, moved into one column on the right
             for (GuiEventListener child : this.children()) {
                 if (child instanceof Button b) {
                     b.setX(colX);
@@ -61,9 +62,7 @@ public abstract class TitleScreenMixin extends Screen {
                     btn -> this.minecraft.setScreen(new FearClientScreen(this)))
                     .bounds(4, 4, 96, 20)
                     .build());
-        } catch (Throwable ignored) {
-            // a missing button is not a reason to break the title screen
-        }
+        } catch (Throwable ignored) {}
     }
 
     @Inject(method = "render", at = @At("HEAD"))
@@ -71,23 +70,22 @@ public abstract class TitleScreenMixin extends Screen {
         try {
             int w = this.width, h = this.height;
             int cx = w / 2;
+            int colX = cx + 50;
 
             g.fill(0, 0, w, h, BG);
 
-            // a soft column behind the menu so the buttons sit on something
-            int colX = cx + 40;
-            g.fill(colX - 14, h / 2 - 84, colX + COL_W + 14, h / 2 + 40, PANEL);
+            // profile card, top-left
+            g.fill(10, 10, 190, 46, CARD);
+            g.fill(10, 10, 12, 46, ACCENT);
+            g.drawString(this.font, "FEAR LAUNCHER", 20, 18, TEXT, false);
+            g.drawString(this.font, "ready", 20, 31, DIM, false);
 
-            // the seam
-            g.fill(cx + 20, 0, cx + 21, h, 0xFF1A0A0A);
-            g.fill(cx + 20, h / 2 - 90, cx + 21, h / 2 + 46, ACCENT);
-
-            // the mark, left of the seam
+            // the mark, left of the menu
             String mark = "FEAR";
             String sub  = "C L I E N T";
             int markW = this.font.width(mark) * 3;
-            int markX = cx - 20 - markW;
-            int markY = h / 2 - 40;
+            int markX = colX - 46 - markW;
+            int markY = h / 2 - 46;
 
             g.pose().pushMatrix();
             g.pose().scale(3.0f, 3.0f);
@@ -97,7 +95,21 @@ public abstract class TitleScreenMixin extends Screen {
             g.fill(markX, markY + 34, markX + markW, markY + 35, ACCENT);
             g.drawString(this.font, sub, markX, markY + 42, DIM, false);
 
-            // footer
+            // cards behind the menu
+            int y = h / 2 - 56;
+            for (GuiEventListener child : this.children()) {
+                if (child instanceof Button b && b.getX() == colX) {
+                    boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
+                            && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
+                    int cardW = b.getWidth();
+                    int cardH = b.getHeight() + 4;
+                    g.fill(b.getX() - 10, b.getY() - 2, b.getX() + cardW + 10, b.getY() - 2 + cardH,
+                            hot ? CARD_HI : CARD);
+                    g.fill(b.getX() - 10, b.getY() - 2, b.getX() - 8, b.getY() - 2 + cardH,
+                            hot ? ACCENT : EDGE);
+                }
+            }
+
             g.drawString(this.font, "FEAR LAUNCHER", 4, h - 14, ACCENT, false);
             g.drawString(this.font, "fear client", w - 4 - this.font.width("fear client"),
                     h - 14, DIM, false);
