@@ -43,6 +43,9 @@ public abstract class TitleScreenMixin extends Screen {
     };
     private static final long FRAME_MS = 400L;
 
+    private static final Identifier BANNER =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/banner.png");
+
     private static final int W       = 300;
     private static final int CTA_H   = 28;
     private static final int BTN_H   = 22;
@@ -105,19 +108,21 @@ public abstract class TitleScreenMixin extends Screen {
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     BG[frame], 0, 0, 0, 0, w, h, 640, 359);
 
-            // banner, cloud-framed, top centre
-            int bw = 280, bx = (w - bw) / 2, by = 26;
-            FearTheme.panel(g, bx, by, bw, 48);
+            /* The reference's own banner, drawn at its aspect ratio - a cloud frame that is not
+               square stops reading as clouds. 240 wide keeps it above the first button on a phone
+               screen without crowding it. */
+            int bw = 240, bh = 226;
+            int bx = (w - bw) / 2, by = -6;
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    BANNER, bx, by, 0, 0, bw, bh, 511, 482);
 
             g.pose().pushMatrix();
-            g.pose().scale(2.0f, 2.0f);
+            g.pose().scale(1.6f, 1.6f);
             int tw = this.font.width("FEAR CLIENT");
             FearTheme.text(g, this.font, "FEAR CLIENT",
-                    (bx + (bw - tw * 2) / 2) / 2, (by + 10) / 2, FearTheme.TEXT);
+                    (int) ((bx + (bw - tw * 1.6f) / 2) / 1.6f), (int) ((by + 96) / 1.6f),
+                    FearTheme.TEXT);
             g.pose().popMatrix();
-
-            FearTheme.text(g, this.font, "fear launcher",
-                    (w - this.font.width("fear launcher")) / 2, by + 34, FearTheme.CYAN);
 
             // promo card, bottom
             int pw = W, px = (w - pw) / 2, py = h - 84;
