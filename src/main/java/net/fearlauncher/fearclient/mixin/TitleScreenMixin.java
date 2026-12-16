@@ -100,7 +100,10 @@ public abstract class TitleScreenMixin extends Screen {
 
             // the animated border, one frame at a time
             int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
-            g.blit(BG[frame], 0, 0, w, h, 0, 0, 640, 359, 640, 359);
+            /* The overload takes the pipeline first on this version - a bare Identifier is read as
+               a RenderPipeline and does not convert. GUI_TEXTURED is the one for plain sprites. */
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    BG[frame], 0, 0, 0, 0, w, h, 640, 359);
 
             // banner, cloud-framed, top centre
             int bw = 280, bx = (w - bw) / 2, by = 26;
