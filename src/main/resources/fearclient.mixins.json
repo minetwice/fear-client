@@ -4,8 +4,7 @@
   "package": "net.fearlauncher.fearclient.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "TitleScreenMixin",
-    "ButtonRenderMixin"
+    "TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
