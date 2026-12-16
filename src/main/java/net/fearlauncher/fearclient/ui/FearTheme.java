@@ -1,6 +1,8 @@
 package net.fearlauncher.fearclient.ui;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 /**
  * The theme, in one place: a sky-island cloud fantasy - navy panels, cloud-white borders, blue
@@ -26,21 +28,52 @@ public final class FearTheme {
     public static final int TEXT       = 0xFFFFF8D6;
     public static final int ACCENT     = 0xFFFFE066;
 
-    /** A panel: navy body, cloud-white frame, dark outline. */
+    private static final Identifier PANEL_TEX =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/panel.png");
+    private static final int TEX = 48, CORNER = 12;
+
+    /**
+     * A nine-slice panel from the red pixel-bevel texture.
+     *
+     * <p>The corners are drawn at their natural size and only the middle stretches, which is what
+     * keeps a pixel border looking like a pixel border at any panel size. Stretching the whole
+     * texture smears the bevel into a gradient.
+     */
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, NAVY_OUTER);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, CLOUD);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, NAVY_PANEL);
-        g.fill(x + 3, y + 3, x + w - 3, y + 4, CYAN);
+        int c = CORNER, t = TEX;
+        int mw = Math.max(1, w - c * 2), mh = Math.max(1, h - c * 2);
+        int mt = t - c * 2;
+
+        // corners
+        blit(g, x,           y,           0,     0,     c, c);
+        blit(g, x + w - c,   y,           t - c, 0,     c, c);
+        blit(g, x,           y + h - c,   0,     t - c, c, c);
+        blit(g, x + w - c,   y + h - c,   t - c, t - c, c, c);
+
+        // edges
+        blitStretch(g, x + c, y,         c, 0, mt, c, mw, c);
+        blitStretch(g, x + c, y + h - c, c, t - c, mt, c, mw, c);
+        blitStretch(g, x, y + c,         0, c, c, mt, c, mh);
+        blitStretch(g, x + w - c, y + c, t - c, c, c, mt, c, mh);
+
+        // middle
+        blitStretch(g, x + c, y + c, c, c, mt, mt, mw, mh);
     }
 
-    /** The promo card: navy, cloud frame, a red-free accent strip on the left. */
+    private static void blit(GuiGraphics g, int x, int y, int u, int v, int w, int h) {
+        g.blit(RenderPipelines.GUI_TEXTURED, PANEL_TEX, x, y, u, v, w, h, TEX, TEX);
+    }
+
+    private static void blitStretch(GuiGraphics g, int x, int y, int u, int v,
+                                    int sw, int sh, int dw, int dh) {
+        g.blit(RenderPipelines.GUI_TEXTURED, PANEL_TEX, x, y, dw, dh, u, v, sw, sh, TEX, TEX);
+    }
+
+    /** The promo card: the same nine-slice frame with a thumbnail strip on the left. */
     public static void promo(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, NAVY_OUTER);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, CLOUD);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, NAVY_PANEL);
-        g.fill(x + 3, y + 3, x + 40, y + h - 3, BLUE_DEEP);
-        g.fill(x + 3, y + 3, x + 40, y + 4, CYAN);
+        panel(g, x, y, w, h);
+        g.fill(x + 5, y + 5, x + 40, y + h - 5, 0xFF1A0A0A);
+        g.fill(x + 5, y + 5, x + 40, y + 6, ACCENT);
     }
 
     /** Cream text with the dark outline the reference uses. */
