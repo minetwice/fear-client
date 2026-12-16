@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,6 +32,16 @@ import java.util.List;
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
+
+    /* Four frames of the reference's border art, cycled on a timer. Drawn at the screen's own size
+       rather than the texture's, because the art is a frame that has to reach the edges. */
+    private static final Identifier[] BG = {
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_1.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_2.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_3.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_4.png")
+    };
+    private static final long FRAME_MS = 400L;
 
     private static final int W       = 300;
     private static final int CTA_H   = 28;
@@ -86,6 +97,10 @@ public abstract class TitleScreenMixin extends Screen {
     private void fearBackdrop(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
             int w = this.width, h = this.height;
+
+            // the animated border, one frame at a time
+            int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
+            g.blit(BG[frame], 0, 0, w, h, 0, 0, 640, 359, 640, 359);
 
             // banner, cloud-framed, top centre
             int bw = 280, bx = (w - bw) / 2, by = 26;
