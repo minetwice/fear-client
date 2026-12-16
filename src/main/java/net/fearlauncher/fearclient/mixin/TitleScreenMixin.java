@@ -108,8 +108,28 @@ public abstract class TitleScreenMixin extends Screen {
             FearTheme.text(g, this.font, "renderer built in - open Fear Client",
                     px + 48, py + 22, FearTheme.ACCENT);
 
-            FearTheme.text(g, this.font, "fear client",
-                    w - 4 - this.font.width("fear client"), h - 14, FearTheme.CYAN);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Covers what vanilla writes over the backdrop.
+     *
+     * <p>The version line sits bottom-left and the splash text sits above the menu; both are drawn
+     * after the backdrop, so drawing over them at the head of render does nothing. This runs at the
+     * end instead, paints the corner back to the background colour and writes our own footer.
+     */
+    @Inject(method = "render", at = @At("RETURN"))
+    private void fearCoverVanilla(GuiGraphics g, int mouseX, int mouseY, float delta,
+                                  CallbackInfo ci) {
+        try {
+            int w = this.width, h = this.height;
+
+            // the version string, bottom-left, and its background
+            g.fill(0, h - 20, 220, h, 0xFF0A1624);
+            FearTheme.text(g, this.font, "fear client", 4, h - 14, FearTheme.CYAN);
+
+            // the splash text sits rotated over the logo area
+            g.fill(w / 2 - 160, 84, w / 2 + 160, 132, 0xFF0A1624);
         } catch (Throwable ignored) {}
     }
 }
