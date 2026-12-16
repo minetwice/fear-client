@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,11 +31,6 @@ import java.util.List;
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
-
-    private static final ResourceLocation BANNER =
-            ResourceLocation.fromNamespaceAndPath("fearclient", "textures/gui/banner.png");
-    private static final ResourceLocation DRAGON =
-            ResourceLocation.fromNamespaceAndPath("fearclient", "textures/gui/button_dragon.png");
 
     private static final int W       = 300;
     private static final int CTA_H   = 28;
@@ -93,26 +87,19 @@ public abstract class TitleScreenMixin extends Screen {
         try {
             int w = this.width, h = this.height;
 
-            /* The banner is the reference's own art, drawn at its aspect ratio rather than
-               stretched: a cloud frame that is not square reads as a smear, not as clouds. */
-            int bw = 300, bh = 96;
-            int bx = (w - bw) / 2, by = 8;
-            g.blit(BANNER, bx, by, 0, 0, bw, bh, bw, bh);
+            // banner, cloud-framed, top centre
+            int bw = 280, bx = (w - bw) / 2, by = 26;
+            FearTheme.panel(g, bx, by, bw, 48);
 
             g.pose().pushMatrix();
             g.pose().scale(2.0f, 2.0f);
             int tw = this.font.width("FEAR CLIENT");
             FearTheme.text(g, this.font, "FEAR CLIENT",
-                    (bx + (bw - tw * 2) / 2) / 2, (by + 34) / 2, FearTheme.TEXT);
+                    (bx + (bw - tw * 2) / 2) / 2, (by + 10) / 2, FearTheme.TEXT);
             g.pose().popMatrix();
 
             FearTheme.text(g, this.font, "fear launcher",
-                    (w - this.font.width("fear launcher")) / 2, by + 66, FearTheme.CYAN);
-
-            /* The dragon sits on the right shoulder of the first button, the way it sits on the
-               bar in the reference. */
-            int ctaY = this.height / 2 - 30;
-            g.blit(DRAGON, (w + W) / 2 - 76, ctaY - 52, 0, 0, 72, 68, 72, 68);
+                    (w - this.font.width("fear launcher")) / 2, by + 34, FearTheme.CYAN);
 
             // promo card, bottom
             int pw = W, px = (w - pw) / 2, py = h - 84;
