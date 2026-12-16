@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "TitleScreenMixin",
-    "LoadingOverlayMixin"
+    "LoadingOverlayMixin",
+    "PauseScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
