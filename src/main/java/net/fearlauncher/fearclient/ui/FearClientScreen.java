@@ -8,22 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.fearlauncher.fearclient.renderer.FearPipeline;
 
 /**
- * Fear Client's dashboard.
+ * Fear Client's dashboard, in the same cloud-and-navy language as the title screen.
  *
- * <p>Red on black, the launcher's own colours, so the screen reads as part of the launcher rather
- * than as a mod bolted onto Minecraft.
- *
- * <p>The numbers are the point: sections stored, queued, dropped and the upload budget are the
- * only honest answer to whether the renderer is doing anything, and a dashboard that shows nothing
- * but toggles would be pretending.
+ * <p>The numbers are the point: sections stored, queued, dropped and the upload budget are the only
+ * honest answer to whether the renderer is doing anything.
  */
 public class FearClientScreen extends Screen {
-
-    private static final int BG      = 0xF00A0A0A;   // near-black, slightly transparent
-    private static final int PANEL   = 0xFF140606;
-    private static final int ACCENT  = 0xFFE01B1B;   // launcher red
-    private static final int TEXT    = 0xFFEDEDED;
-    private static final int DIM     = 0xFF9A8F8F;
 
     private final Screen mParent;
 
@@ -35,54 +25,52 @@ public class FearClientScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-
         int cx = this.width / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Done"),
                 b -> this.minecraft.setScreen(mParent))
-                .bounds(cx - 60, this.height - 40, 120, 20)
+                .bounds(cx - 60, this.height - 40, 120, 22)
                 .build());
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        /* Background first, then the widgets, then text - and the blur happens exactly once,
-           inside super.render. Doing it here as well is what 1.21.11 refuses. */
-        g.fill(0, 0, this.width, this.height, BG);
+        g.fill(0, 0, this.width, this.height, 0xE00A1624);
         super.render(g, mouseX, mouseY, delta);
 
         int cx = this.width / 2;
+        int pw = 260, ph = 120;
+        int px = cx - pw / 2, py = 48;
 
-        // header bar
-        g.fill(0, 0, this.width, 28, PANEL);
-        g.fill(0, 27, this.width, 28, ACCENT);
-        g.drawCenteredString(this.font, "FEAR CLIENT", cx, 9, ACCENT);
+        FearTheme.panel(g, px, py, pw, ph);
 
-        // left panel
-        int panelW = 190, panelH = 110;
-        int px = cx - panelW / 2, py = 52;
-        g.fill(px, py, px + panelW, py + panelH, PANEL);
-        g.fill(px, py, px + 2, py + panelH, ACCENT);
+        FearTheme.text(g, this.font, "FEAR CLIENT",
+                cx - this.font.width("FEAR CLIENT") / 2, py + 10, FearTheme.TEXT);
+        g.fill(px + 10, py + 24, px + pw - 10, py + 25, FearTheme.CYAN);
 
-        int y = py + 12;
+        int y = py + 34;
         FearPipeline p = net.fearlauncher.fearclient.FearClient.pipeline();
         if (p == null) {
-            g.drawCenteredString(this.font, "renderer unavailable", cx, y + 40, 0xFFE01B1B);
+            FearTheme.text(g, this.font, "renderer unavailable",
+                    cx - this.font.width("renderer unavailable") / 2, y + 30, FearTheme.ACCENT);
         } else {
-            row(g, cx, y, "sections", String.valueOf(p.stored()));      y += 18;
-            row(g, cx, y, "queued",   String.valueOf(p.queued()));      y += 18;
-            row(g, cx, y, "dropped",  String.valueOf(p.dropped()));     y += 18;
-            row(g, cx, y, "budget",   String.valueOf(p.budget()));      y += 18;
-            row(g, cx, y, "renderer",
+            row(g, cx, pw, y, "sections", String.valueOf(p.stored()));  y += 16;
+            row(g, cx, pw, y, "queued",   String.valueOf(p.queued()));  y += 16;
+            row(g, cx, pw, y, "dropped",  String.valueOf(p.dropped())); y += 16;
+            row(g, cx, pw, y, "budget",   String.valueOf(p.budget()));  y += 16;
+            row(g, cx, pw, y, "renderer",
                     net.fearlauncher.fearclient.renderer.RendererFactory.gpuAvailable()
                             ? "gpu" : "no-op");
         }
 
-        g.drawCenteredString(this.font, "Fear Launcher", cx, this.height - 56, DIM);
+        FearTheme.text(g, this.font, "fear launcher",
+                cx - this.font.width("fear launcher") / 2, py + ph + 10, FearTheme.CYAN);
     }
 
-    private void row(GuiGraphics g, int cx, int y, String label, String value) {
-        g.drawString(this.font, label, cx - 82, y, DIM, false);
-        g.drawString(this.font, value, cx + 82 - this.font.width(value), y, TEXT, false);
+    private void row(GuiGraphics g, int cx, int pw, int y, String label, String value) {
+        int lx = cx - pw / 2 + 14;
+        int rx = cx + pw / 2 - 14 - this.font.width(value);
+        FearTheme.text(g, this.font, label, lx, y, FearTheme.CYAN);
+        FearTheme.text(g, this.font, value, rx, y, FearTheme.TEXT);
     }
 
     @Override
