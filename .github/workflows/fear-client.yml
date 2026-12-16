@@ -54,9 +54,17 @@ jobs:
           cp "$JAR" build/libs/fear-client.jar
           JAR=build/libs/fear-client.jar
           echo "branch ${GITHUB_REF_NAME} -> tag ${VER}, jar ${JAR}"
-          gh release delete "$VER" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$VER" "$JAR" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Fear Client $VER" \
-            --notes "Renderer for Minecraft $VER. Built from branch ${GITHUB_REF_NAME}."
+          # Re-running a branch is normal, so the release is updated in place rather than deleted
+          # and recreated - deleting needs a permission the workflow token does not have, and the
+          # create then fails with "a release with the same tag name already exists".
+          if gh release view "$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$VER" "$JAR" --repo "$GITHUB_REPOSITORY" --clobber
+            echo "updated release $VER"
+          else
+            gh release create "$VER" "$JAR" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Fear Client $VER" \
+              --notes "Renderer for Minecraft $VER. Built from branch ${GITHUB_REF_NAME}."
+            echo "created release $VER"
+          fi
         
