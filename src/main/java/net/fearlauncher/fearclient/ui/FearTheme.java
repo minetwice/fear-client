@@ -13,20 +13,22 @@ import net.minecraft.resources.Identifier;
 public final class FearTheme {
     private FearTheme() {}
 
-    public static final int NAVY_OUTER = 0xFF0D1B2A;
-    public static final int NAVY_PANEL = 0xFF102A45;
-    public static final int NAVY_DEEP  = 0xFF0A1624;
-    public static final int CLOUD      = 0xFFF2FBFF;
-    public static final int ICE        = 0xFFC9EDFF;
-    public static final int CYAN       = 0xFF7BB8E0;
-    public static final int BLUE_TOP   = 0xFF3B96D6;
-    public static final int BLUE_BODY  = 0xFF1E6FA8;
-    public static final int BLUE_DEEP  = 0xFF134B78;
-    public static final int GREEN      = 0xFF8FD14F;
-    public static final int GREEN_HI   = 0xFFC4F08A;
-    public static final int GREEN_SH   = 0xFF4B8B2B;
-    public static final int TEXT       = 0xFFFFF8D6;
-    public static final int ACCENT     = 0xFFFFE066;
+    /* One palette, taken from the reference art: near-black ground, red frame, cream text.
+       Nothing blue is left - the cloud theme's cyan belonged to the other colourway. */
+    public static final int NAVY_OUTER = 0xFF0A0606;
+    public static final int NAVY_PANEL = 0xFF1A0E0E;
+    public static final int NAVY_DEEP  = 0xFF060303;
+    public static final int CLOUD      = 0xFF2A1414;
+    public static final int ICE        = 0xFF3A1A1A;
+    public static final int CYAN       = 0xFFE01B1B;   // labels
+    public static final int BLUE_TOP   = 0xFFE01B1B;
+    public static final int BLUE_BODY  = 0xFF8A1010;
+    public static final int BLUE_DEEP  = 0xFF4A0808;
+    public static final int GREEN      = 0xFFE01B1B;
+    public static final int GREEN_HI   = 0xFFFF5A5A;
+    public static final int GREEN_SH   = 0xFF7A0C0C;
+    public static final int TEXT       = 0xFFF5EDED;
+    public static final int ACCENT     = 0xFFFF4040;
 
     private static final Identifier PANEL_TEX =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/panel.png");
