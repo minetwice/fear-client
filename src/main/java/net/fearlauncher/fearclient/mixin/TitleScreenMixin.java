@@ -78,9 +78,11 @@ public abstract class TitleScreenMixin extends Screen {
     @Inject(method = "init", at = @At("RETURN"))
     private void fearHero(CallbackInfo ci) {
         try {
-            // right of the menu column, which is empty on this screen
-            int x = this.width - HERO_W - 40;
-            int y = this.height / 2 - 20;
+            /* Bottom-right corner, 8px in, which is what the preview shows. The menu column ends
+               well left of this, so the two cannot meet at any GUI scale - both are placed from
+               this.width and this.height rather than from absolute pixels. */
+            int x = this.width - HERO_W - 8;
+            int y = this.height - HERO_H - 8;
 
             mHero = Button.builder(Component.literal(""),
                     b -> this.minecraft.setScreen(new FearClientScreen(this)))
