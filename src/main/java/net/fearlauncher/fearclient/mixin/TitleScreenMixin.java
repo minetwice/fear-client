@@ -64,8 +64,11 @@ public abstract class TitleScreenMixin extends Screen {
     private static final int FR_W = 800, FR_H = 170, CAP = 44, BEV = 12;
     private static final int FRONT_CLIP_Y = 548;
 
-    private static final int HERO_W = 380;
-    private static final int HERO_H = Math.round(BAR_H * HERO_W / (float) BAR_W);   // 99
+    /* Normal menu width. The bar's own ratio (706:184) sets the height, so the dragon overlay lands
+       exactly on it - but the width does not have to be large for that to hold: at 200 wide the
+       dragon reaches about 53px above, which is the proportion the reference art has anyway. */
+    private static final int HERO_W = 200;
+    private static final int HERO_H = Math.round(BAR_H * HERO_W / (float) BAR_W);   // 52
 
     /** Held by reference: its message is empty, so it cannot be found by text. */
     private Button mHero;
