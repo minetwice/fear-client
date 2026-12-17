@@ -157,8 +157,9 @@ public abstract class TitleScreenMixin extends Screen {
             g.fill(0, h - 20, 220, h, 0xFF0A1624);
             FearTheme.text(g, this.font, "fear client", 4, h - 14, FearTheme.CYAN);
 
-            // the splash text sits rotated over the logo area
-            g.fill(w / 2 - 160, 84, w / 2 + 160, 132, 0xFF0A1624);
+            /* The splash text is left alone. Covering it with a filled rectangle was drawing a
+               flat navy block across the middle of the art, which is the black layer that showed
+               under the logo - a fill can never match a textured backdrop. */
         } catch (Throwable ignored) {}
     }
 }
