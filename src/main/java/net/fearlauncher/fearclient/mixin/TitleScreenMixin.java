@@ -19,16 +19,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The title screen in the reference's rhythm: a banner, then one full-width row, then pairs of
- * half-width ones, then a promo card.
+ * The title screen from the reference: two full-width rows, then two rows of pairs, then the Fear
+ * Client mark at the bottom.
  *
- * <p>Everything is a fraction of this.width and this.height. This.width is in GUI units - about 725
- * on this phone while the display is 1560 pixels - so absolute numbers come out twice the size
- * intended and fill the screen, which is what wrecked the earlier attempt.
+ * <p>Each button's art is drawn over the button itself, at the end of render. That is what makes the
+ * baked-in label work: vanilla draws its own widget and its own text first, and this covers both.
+ * Drawing at the head would have left vanilla's label showing through.
  *
- * <p>Only vanilla's own menu buttons are moved: the 200x20 ones. The launcher adds Debug, Chat,
- * Keyboard, Tab and Mouse to this screen, and sweeping those into the rhythm collapsed them into
- * each other.
+ * <p>Only vanilla's 200x20 buttons are touched. The launcher's Debug, Chat, Keyboard, Tab and Mouse
+ * are its own and are left alone.
  */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
@@ -39,19 +38,21 @@ public abstract class TitleScreenMixin extends Screen {
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_3.png"),
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_4.png")
     };
-    private static final Identifier HEADER =
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/header.png");
-    private static final Identifier PROMO =
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/promo_card.png");
-    private static final Identifier ART_DRAGON =
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bar_dragon.png");
-
     private static final long FRAME_MS = 400L;
 
-    /** Column geometry, as fractions of the screen. */
-    private static final float COL_X = 0.22f, COL_W = 0.56f;
-    private static final float ROW_TOP = 0.31f;
-    private static final int BTN_H = 16, GAP = 6;
+    /** Per-button art, in menu order: Singleplayer, Multiplayer, Realms, Mods. */
+    private static final Identifier[] BTN_ART = {
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/btn_single.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/btn_multi.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/btn_realms.png"),
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/btn_mods.png")
+    };
+    private static final Identifier LOGO =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/logo_fear.png");
+
+    private static final float COL_X = 0.28f, COL_W = 0.44f;
+    private static final float ROW_TOP = 0.03f;
+    private static final int BTN_H = 50, GAP = 5;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
@@ -71,14 +72,14 @@ public abstract class TitleScreenMixin extends Screen {
             int y = Math.round(this.height * ROW_TOP);
 
             int i = 0;
-            boolean first = true;
             while (i < menu.size()) {
                 int remaining = menu.size() - i;
-                if (first) {
+                // the first two rows are full width, as in the reference
+                if (i < 2) {
                     Button b = menu.get(i);
                     b.setX(left); b.setWidth(colW); b.setY(y); b.setHeight(BTN_H);
-                    y += BTN_H + GAP; i++; first = false;
-                } else if (remaining >= 2 && remaining != 3) {
+                    y += BTN_H + GAP; i++;
+                } else if (remaining >= 2) {
                     int half = (colW - GAP) / 2;
                     Button a = menu.get(i), b = menu.get(i + 1);
                     a.setX(left); a.setWidth(half); a.setY(y); a.setHeight(BTN_H);
@@ -106,28 +107,27 @@ public abstract class TitleScreenMixin extends Screen {
     private void fearArt(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
             int w = this.width, h = this.height;
-            int left = Math.round(w * COL_X);
-            int colW = Math.round(w * COL_W);
+            List<Button> menu = new ArrayList<>();
+            for (GuiEventListener child : this.children()) {
+                if (child instanceof Button b && b.getWidth() != 200) menu.add(b);
+            }
+            menu.sort((a, b) -> {
+                int d = Integer.compare(a.getY(), b.getY());
+                return d != 0 ? d : Integer.compare(a.getX(), b.getX());
+            });
 
-            // banner, top centre
-            int bw = Math.round(w * 0.42f), bh = Math.round(bw / 4.39f);
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                    HEADER, (w - bw) / 2, 4, 0, 0, bw, bh, 1711, 390);
+            // each button's own art over it, which covers vanilla's label as well
+            for (int i = 0; i < menu.size() && i < BTN_ART.length; i++) {
+                Button b = menu.get(i);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        BTN_ART[i], b.getX(), b.getY(), 0, 0,
+                        b.getWidth(), b.getHeight(), 1700, 300);
+            }
 
-            // the dragon on the right end of the first row
-            int firstY = Math.round(h * ROW_TOP);
-            /* Twice the button height, not three: at three the dragon's head reached the banner's
-               bottom edge and the two overlapped by about eleven units. */
-            int dh = BTN_H * 2, dw = Math.round(dh * 4.4f);
+            // the mark at the bottom
+            int lw = Math.round(w * 0.44f), lh = Math.round(lw / 3.38f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                    ART_DRAGON, left + colW - dw, firstY + BTN_H - dh, 0, 0, dw, dh, 1700, 386);
-
-            // promo card, under the last row
-            /* Sized from the height left under the last row, not from the column width: at column
-               width the card was 131 tall, started above the last row and overlapped it. */
-            int ph = Math.round(h * 0.24f), pw = Math.round(ph * 4.08f);
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                    PROMO, left + (colW - pw) / 2, h - ph - 6, 0, 0, pw, ph, 1720, 422);
+                    LOGO, (w - lw) / 2, h - lh - 4, 0, 0, lw, lh, 1728, 512);
         } catch (Throwable ignored) {}
     }
 }
