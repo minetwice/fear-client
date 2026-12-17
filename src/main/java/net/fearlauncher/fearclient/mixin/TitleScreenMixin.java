@@ -237,6 +237,12 @@ public abstract class TitleScreenMixin extends Screen {
                 // pass 2: the frame over it, which covers the baked bar and its residue
                 nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
 
+                /* The label, left of the dragon. The button's own message is empty because a
+                   centred one sat underneath the dragon on the top-right. */
+                g.drawString(this.font, "Fear Client",
+                        b.getX() + 10, b.getY() + (b.getHeight() - 8) / 2,
+                        0xFFF5EDED, false);
+
                 /* pass 3: the overlay from canvas 0 down to FRONT_CLIP_Y, drawn again over the
                    frame so paws, claws and the tail stay in front of it. The clip starts at ovY,
                    not at b.y - the overlay's own origin is 400 canvas pixels above the button, so
