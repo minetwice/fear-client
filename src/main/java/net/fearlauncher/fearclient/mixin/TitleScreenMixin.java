@@ -119,7 +119,7 @@ public abstract class TitleScreenMixin extends Screen {
             if (x < b.getX() || x >= b.getX() + b.getWidth()) continue;
 
             // brightest at the band's centre, fading to nothing at its edges
-            int alpha = 0x34 - Math.abs(off) * 0x34 / SHINE_HALF;
+            int alpha = 0x22 - Math.abs(off) * 0x22 / SHINE_HALF;
             if (alpha <= 2) continue;
 
             g.fill(x, b.getY(), Math.min(x + SHINE_STEP, b.getX() + b.getWidth()),
