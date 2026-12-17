@@ -45,6 +45,9 @@ public abstract class TitleScreenMixin extends Screen {
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_idle.png");
     private static final Identifier DRAGON_FIRE =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_fire.png");
+    private static final Identifier HEADER =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/header.png");
+
     private static final Identifier BUTTON_FRAME =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/button_frame_9slice.png");
 
@@ -83,6 +86,39 @@ public abstract class TitleScreenMixin extends Screen {
             int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     BG[frame], 0, 0, 0, 0, this.width, this.height, 640, 360);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * The header: the cloud-framed banner with the launcher's name on it.
+     *
+     * <p>Drawn at the end of render, so it covers vanilla's logo rather than sitting under it. The
+     * banner is sized to the logo's footprint and the name sits on its plaque, at twice the font
+     * size so it reads as a title rather than as another label.
+     */
+    @Inject(method = "render", at = @At("RETURN"))
+    private void fearHeader(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        try {
+            int hw = Math.min(760, this.width - 80);
+            int hh = Math.round(hw / 4.39f);          // header.png is 1711x390
+            int hx = (this.width - hw) / 2;
+            int hy = 12;
+
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    HEADER, hx, hy, 0, 0, hw, hh, 1711, 390);
+
+            String title = "FEAR LAUNCHER";
+            float scale = 2.0f;
+            int tw = Math.round(this.font.width(title) * scale);
+
+            g.pose().pushMatrix();
+            g.pose().scale(scale, scale);
+            int tx = Math.round((this.width - tw) / 2f / scale);
+            int ty = Math.round((hy + hh * 0.64f - 4) / scale);
+            // a dark pass under a light one, so it stays readable on the plaque's red
+            g.drawString(this.font, title, tx + 1, ty + 1, 0xFF2A0808, false);
+            g.drawString(this.font, title, tx, ty, 0xFFFFE9E9, false);
+            g.pose().popMatrix();
         } catch (Throwable ignored) {}
     }
 
