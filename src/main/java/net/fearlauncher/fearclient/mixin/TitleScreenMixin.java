@@ -44,6 +44,16 @@ public abstract class TitleScreenMixin extends Screen {
     private static final int OV_W = 1024, OV_H = 640, PERCH_X = 700, PERCH_Y = 400;
     private static final int FR_W = 800, FR_H = 170, CAP = 44, BEV = 12;
 
+    /* barCanvasRect from anchor.json: the source bar occupies 706x184 in the overlay canvas.
+       Scale is tied to the button's HEIGHT against the bar's height, not to its width against the
+       frame's - width against the frame squashed the bar vertically and let the residue peek out
+       below the button. */
+    private static final int BAR_W = 706, BAR_H = 184;
+
+    /* Pass 3: the part of the overlay above the bar's top edge is pure dragon, so it is drawn
+       again over the frame. Tunable: lower it if any residue shows at the top of the bar. */
+    private static final int FRONT_CLIP_Y = 400;
+
     private static final int COL_W   = 300;
     private static final int CTA_H   = 30;
     private static final int BTN_H   = 24;
@@ -53,7 +63,8 @@ public abstract class TitleScreenMixin extends Screen {
 
     /** The Fear Client button, bottom-right, clear of the launcher's own row along the top. */
     private static final int FEAR_W = 150;
-    private static final int FEAR_H = 78;
+    /* height from the bar's own ratio, so sc = h/BAR_H lands the bar exactly on the button */
+    private static final int FEAR_H = 39;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
@@ -176,16 +187,27 @@ public abstract class TitleScreenMixin extends Screen {
                    dragon - the flood that finds the dragon runs down the bar's stroke and the
                    stroke becomes part of the dragon. The frame covers exactly that band, so the
                    residue is hidden instead of removed, and the tail outside the frame stays. */
-                float sc = b.getWidth() / (float) FR_W;
+                float sc = b.getHeight() / (float) BAR_H;
 
                 int ovW = Math.round(OV_W * sc), ovH = Math.round(OV_H * sc);
                 int ovX = b.getX() + b.getWidth() - Math.round(PERCH_X * sc);
                 int ovY = b.getY() - Math.round(PERCH_Y * sc);
 
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                        hot ? DRAGON_FIRE : DRAGON_IDLE, ovX, ovY, 0, 0, ovW, ovH, OV_W, OV_H);
+                Identifier tex = hot ? DRAGON_FIRE : DRAGON_IDLE;
 
+                // pass 1: the whole overlay
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        tex, ovX, ovY, 0, 0, ovW, ovH, OV_W, OV_H);
+
+                // pass 2: the frame over it, which covers the baked bar and its residue
                 nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
+
+                // pass 3: only the dragon above the bar's top edge, so paws and chest stay in front
+                int clipH = Math.round(FRONT_CLIP_Y * sc);
+                if (clipH > 0) {
+                    g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                            tex, ovX, ovY, 0, 0, ovW, clipH, OV_W, OV_H);
+                }
             }
         } catch (Throwable ignored) {}
     }
