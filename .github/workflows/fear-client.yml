@@ -67,4 +67,8 @@ jobs:
               --notes "Renderer for Minecraft $VER. Built from branch ${GITHUB_REF_NAME}."
             echo "created release $VER"
           fi
+          # An upload to a release that was created as a draft leaves it a draft, and a draft is
+          # invisible to everyone but the owner - which is a download link that looks broken.
+          gh release edit "$VER" --repo "$GITHUB_REPOSITORY" --draft=false
+          echo "published $VER"
         
