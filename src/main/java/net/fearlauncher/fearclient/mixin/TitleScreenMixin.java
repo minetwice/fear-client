@@ -32,10 +32,17 @@ public abstract class TitleScreenMixin extends Screen {
 
     private static final Identifier BANNER =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/banner.png");
-    private static final Identifier FEAR_BTN =
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/fear_btn.png");
-    private static final Identifier FEAR_BTN_FIRE =
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/fear_btn_fire.png");
+    private static final Identifier DRAGON_IDLE =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_idle.png");
+    private static final Identifier DRAGON_FIRE =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_fire.png");
+    private static final Identifier BUTTON_FRAME =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/button_frame_9slice.png");
+
+    /* anchor.json: both dragons sit on a 1024x640 canvas with their perch at (700,400); the frame
+       is 800x170 with 44px caps and 12px bevels. */
+    private static final int OV_W = 1024, OV_H = 640, PERCH_X = 700, PERCH_Y = 400;
+    private static final int FR_W = 800, FR_H = 170, CAP = 44, BEV = 12;
 
     private static final int COL_W   = 300;
     private static final int CTA_H   = 30;
@@ -115,6 +122,31 @@ public abstract class TitleScreenMixin extends Screen {
         return rows;
     }
 
+
+    /** The frame, nine-sliced so the caps stay square and only the middle stretches. */
+    private void nineSlice(GuiGraphics g, int x, int y, int w, int h) {
+        int c = Math.min(w / 3, 10);
+        int bv = Math.min(h / 4, 4);
+        int smw = FR_W - CAP * 2;
+
+        blit(g, x,         y, 0,           0,           c, h);
+        blit(g, x + w - c, y, FR_W - CAP,  0,           c, h);
+        blitStretch(g, x + c, y, CAP, 0, smw, FR_H, w - c * 2, h);
+        blitStretch(g, x + c, y, CAP, 0, smw, BEV, w - c * 2, bv);
+        blitStretch(g, x + c, y + h - bv, CAP, FR_H - BEV, smw, BEV, w - c * 2, bv);
+    }
+
+    private void blit(GuiGraphics g, int x, int y, int u, int v, int w, int h) {
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                BUTTON_FRAME, x, y, u, v, w, h, FR_W, FR_H);
+    }
+
+    private void blitStretch(GuiGraphics g, int x, int y, int u, int v,
+                             int sw, int sh, int dw, int dh) {
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                BUTTON_FRAME, x, y, dw, dh, u, v, sw, sh, FR_W, FR_H);
+    }
+
     @Inject(method = "render", at = @At("HEAD"))
     private void fearBackdrop(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
@@ -138,11 +170,22 @@ public abstract class TitleScreenMixin extends Screen {
                 boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
                         && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
 
-                // the art is 344x176; the bar sits in its lower third, so it is drawn up and to the
-                // left of the button to line the bar up with it
+                /* Two passes: the dragon first, the frame over it.
+                   The overlay still carries the source bar's bottom bevel and right cap. Three
+                   cleanup passes could not remove them, because they are flood-connected to the
+                   dragon - the flood that finds the dragon runs down the bar's stroke and the
+                   stroke becomes part of the dragon. The frame covers exactly that band, so the
+                   residue is hidden instead of removed, and the tail outside the frame stays. */
+                float sc = b.getWidth() / (float) FR_W;
+
+                int ovW = Math.round(OV_W * sc), ovH = Math.round(OV_H * sc);
+                int ovX = b.getX() + b.getWidth() - Math.round(PERCH_X * sc);
+                int ovY = b.getY() - Math.round(PERCH_Y * sc);
+
                 g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                        hot ? FEAR_BTN_FIRE : FEAR_BTN,
-                        b.getX() - 30, b.getY() - 42, 0, 0, FEAR_W, FEAR_H, 344, 176);
+                        hot ? DRAGON_FIRE : DRAGON_IDLE, ovX, ovY, 0, 0, ovW, ovH, OV_W, OV_H);
+
+                nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
             }
         } catch (Throwable ignored) {}
     }
