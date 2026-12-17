@@ -76,6 +76,9 @@ public abstract class TitleScreenMixin extends Screen {
     /* height from the bar's own ratio, so sc = h/BAR_H lands the bar exactly on the button */
     private static final int FEAR_H = 39;
 
+    /** The hero button. Held here because its message is empty, so it cannot be found by text. */
+    private Button mHero;
+
     protected TitleScreenMixin(Component title) { super(title); }
 
     @Inject(method = "init", at = @At("RETURN"))
@@ -119,10 +122,11 @@ public abstract class TitleScreenMixin extends Screen {
             int heroX = (this.width - FEAR_W) / 2;
             int heroY = this.height - FEAR_H - Math.max(12, Math.round(188 * (FEAR_H / (float) BAR_H))) - 8;
 
-            this.addRenderableWidget(Button.builder(Component.literal(""),
+            mHero = Button.builder(Component.literal(""),
                     btn -> this.minecraft.setScreen(new FearClientScreen(this)))
                     .bounds(heroX, heroY, FEAR_W, FEAR_H)
-                    .build());
+                    .build();
+            this.addRenderableWidget(mHero);
         } catch (Throwable ignored) {}
     }
 
@@ -190,9 +194,9 @@ public abstract class TitleScreenMixin extends Screen {
         try {
             int w = this.width, h = this.height;
 
-            for (GuiEventListener child : this.children()) {
-                if (!(child instanceof Button b)) continue;
-                if (!"Fear Client".equals(b.getMessage().getString())) continue;
+            {
+                Button b = mHero;
+                if (b == null || !this.children().contains(b)) return;
 
                 boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
                         && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
