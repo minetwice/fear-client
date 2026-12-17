@@ -45,6 +45,13 @@ public abstract class TitleScreenMixin extends Screen {
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_idle.png");
     private static final Identifier DRAGON_FIRE =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon_fire.png");
+    private static final Identifier PROMO =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/promo_card.png");
+    private static final Identifier BAR_DRAGON =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bar_dragon.png");
+    private static final Identifier BAR_CHARS =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bar_chars.png");
+
     private static final Identifier HEADER =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/header.png");
 
@@ -86,6 +93,39 @@ public abstract class TitleScreenMixin extends Screen {
             int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     BG[frame], 0, 0, 0, 0, this.width, this.height, 640, 360);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * The three decorative panels, each in a zone this screen leaves empty.
+     *
+     * <p>Placed by measurement, not by eye: the menu column runs x 590..1050 and y 130..480, the
+     * hero button sits at the right around y 340..439, the launcher's control pads take the left
+     * below y 290, and the header owns the top. What is left is a strip under the menu and two
+     * bands on the right, and each panel is drawn at its own aspect ratio inside one of them.
+     */
+    @Inject(method = "render", at = @At("RETURN"))
+    private void fearPanels(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        try {
+            int w = this.width, h = this.height;
+
+            // the promo card, under the menu column
+            int pw = Math.min(760, w - 640);
+            int ph = Math.round(pw / 4.08f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    PROMO, 300, h - ph - 16, 0, 0, pw, ph, 1720, 422);
+
+            // the characters bar, right side, above the hero
+            int cw = Math.min(380, w - 1180);
+            int ch = Math.round(cw / 9.42f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    BAR_CHARS, w - cw - 40, 210, 0, 0, cw, ch, 1658, 176);
+
+            // the red dragon bar, right side, below the hero
+            int dw = Math.min(380, w - 1180);
+            int dh = Math.round(dw / 4.4f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    BAR_DRAGON, w - dw - 40, h - dh - 150, 0, 0, dw, dh, 1700, 386);
         } catch (Throwable ignored) {}
     }
 
