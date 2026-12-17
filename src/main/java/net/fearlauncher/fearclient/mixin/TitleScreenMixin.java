@@ -48,11 +48,13 @@ public abstract class TitleScreenMixin extends Screen {
        Scale is tied to the button's HEIGHT against the bar's height, not to its width against the
        frame's - width against the frame squashed the bar vertically and let the residue peek out
        below the button. */
-    private static final int BAR_W = 706, BAR_H = 184;
+    private static final int BAR_X0 = 0, BAR_Y0 = 400, BAR_W = 706, BAR_H = 184;
 
-    /* Pass 3: the part of the overlay above the bar's top edge is pure dragon, so it is drawn
-       again over the frame. Tunable: lower it if any residue shows at the top of the bar. */
-    private static final int FRONT_CLIP_Y = 400;
+    /* Pass 3 re-draws the overlay above this line, over the frame, so paws, claws and the tail that
+       curl over the top bevel and the right cap stay in front of it. 520 sits below the bar's top
+       edge (400) and above the baked residue (560..584): anything higher would leave those overlaps
+       hidden behind the frame, anything lower would bring the residue back. */
+    private static final int FRONT_CLIP_Y = 520;
 
     private static final int COL_W   = 300;
     private static final int CTA_H   = 30;
@@ -190,8 +192,11 @@ public abstract class TitleScreenMixin extends Screen {
                 float sc = b.getHeight() / (float) BAR_H;
 
                 int ovW = Math.round(OV_W * sc), ovH = Math.round(OV_H * sc);
-                int ovX = b.getX() + b.getWidth() - Math.round(PERCH_X * sc);
-                int ovY = b.getY() - Math.round(PERCH_Y * sc);
+                /* Position from barCanvasRect, not from the perch: the frame has to cover the
+                   baked bar exactly, so the bar's own rectangle is what is aligned to the button.
+                   The perch only describes where the dragon sits on that bar. */
+                int ovX = b.getX() - Math.round(BAR_X0 * sc);
+                int ovY = b.getY() - Math.round(BAR_Y0 * sc);
 
                 Identifier tex = hot ? DRAGON_FIRE : DRAGON_IDLE;
 
