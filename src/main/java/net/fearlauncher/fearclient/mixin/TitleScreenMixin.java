@@ -116,14 +116,18 @@ public abstract class TitleScreenMixin extends Screen {
 
             // the dragon on the right end of the first row
             int firstY = Math.round(h * ROW_TOP);
-            int dh = BTN_H * 3, dw = Math.round(dh * 4.4f);
+            /* Twice the button height, not three: at three the dragon's head reached the banner's
+               bottom edge and the two overlapped by about eleven units. */
+            int dh = BTN_H * 2, dw = Math.round(dh * 4.4f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     ART_DRAGON, left + colW - dw, firstY + BTN_H - dh, 0, 0, dw, dh, 1700, 386);
 
             // promo card, under the last row
-            int pw = colW, ph = Math.round(pw / 4.08f);
+            /* Sized from the height left under the last row, not from the column width: at column
+               width the card was 131 tall, started above the last row and overlapped it. */
+            int ph = Math.round(h * 0.36f), pw = Math.round(ph * 4.08f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                    PROMO, left, h - ph - 6, 0, 0, pw, ph, 1720, 422);
+                    PROMO, left + (colW - pw) / 2, h - ph - 6, 0, 0, pw, ph, 1720, 422);
         } catch (Throwable ignored) {}
     }
 }
