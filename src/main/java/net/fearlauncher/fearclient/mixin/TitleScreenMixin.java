@@ -49,9 +49,16 @@ public abstract class TitleScreenMixin extends Screen {
     };
     private static final Identifier LOGO =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/logo_fear.png");
+    private static final Identifier IC_DISCORD =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/ic_discord.png");
+    private static final Identifier IC_GEAR =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/ic_gear.png");
+
+    private static final int ICON = 26;
+    private Button mDiscord, mSettings;
 
     private static final float COL_X = 0.28f, COL_W = 0.44f;
-    private static final float ROW_TOP = 0.03f;
+    private static final float ROW_TOP = 0.14f;
     private static final int BTN_H = 50, GAP = 5;
 
     protected TitleScreenMixin(Component title) { super(title); }
@@ -70,6 +77,20 @@ public abstract class TitleScreenMixin extends Screen {
             int left = Math.round(this.width * COL_X);
             int colW = Math.round(this.width * COL_W);
             int y = Math.round(this.height * ROW_TOP);
+
+            /* The two icon buttons flank the mark at the bottom, which is where the reference puts
+               them. Added before the menu is laid out so they are not swept into the rhythm. */
+            int lw = Math.round(this.width * 0.44f), lh = Math.round(lw / 3.38f);
+            int logoY = this.height - lh - 4;
+
+            mDiscord = Button.builder(Component.literal(""), b -> {})
+                    .bounds((this.width - lw) / 2 - ICON - 8, logoY + lh / 2 - ICON / 2, ICON, ICON)
+                    .build();
+            mSettings = Button.builder(Component.literal(""), b -> {})
+                    .bounds((this.width + lw) / 2 + 8, logoY + lh / 2 - ICON / 2, ICON, ICON)
+                    .build();
+            this.addRenderableWidget(mDiscord);
+            this.addRenderableWidget(mSettings);
 
             int i = 0;
             while (i < menu.size()) {
@@ -156,6 +177,14 @@ public abstract class TitleScreenMixin extends Screen {
             int lw = Math.round(w * 0.44f), lh = Math.round(lw / 3.38f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     LOGO, (w - lw) / 2, h - lh - 4, 0, 0, lw, lh, 1728, 512);
+
+            // the icon buttons, drawn over the widgets so only the icon shows
+            for (Button b : new Button[]{mDiscord, mSettings}) {
+                if (b == null || !this.children().contains(b)) continue;
+                Identifier ic = (b == mDiscord) ? IC_DISCORD : IC_GEAR;
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        ic, b.getX(), b.getY(), 0, 0, b.getWidth(), b.getHeight(), 155, 117);
+            }
         } catch (Throwable ignored) {}
     }
 }
