@@ -58,8 +58,8 @@ public abstract class TitleScreenMixin extends Screen {
     private Button mDiscord, mSettings;
 
     private static final float COL_X = 0.28f, COL_W = 0.44f;
-    private static final float ROW_TOP = 0.14f;
-    private static final int BTN_H = 50, GAP = 5;
+    private static final float ROW_TOP = 0.10f;
+    private static final int BTN_H = 42, GAP = 5;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
