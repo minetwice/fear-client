@@ -170,9 +170,10 @@ public abstract class TitleScreenMixin extends Screen {
                 boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
                         && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
 
-                int fbw = 132, fbh = 96;
-                int fbx = b.getX() - 18;
-                int fby = b.getY() - 74;
+                /* 344x176 is the art's own ratio; drawing it at anything else squashes the dragon. */
+                int fbw = 140, fbh = 72;
+                int fbx = b.getX() - 22;
+                int fby = b.getY() - 56;
 
                 g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                         hot ? FEAR_BTN_FIRE : FEAR_BTN, fbx, fby, 0, 0, fbw, fbh, fbw, fbh);
