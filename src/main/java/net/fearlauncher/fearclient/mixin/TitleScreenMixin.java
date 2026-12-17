@@ -67,8 +67,15 @@ public abstract class TitleScreenMixin extends Screen {
     /* Normal menu width. The bar's own ratio (706:184) sets the height, so the dragon overlay lands
        exactly on it - but the width does not have to be large for that to hold: at 200 wide the
        dragon reaches about 53px above, which is the proportion the reference art has anyway. */
-    private static final int HERO_W = 200;
-    private static final int HERO_H = Math.round(BAR_H * HERO_W / (float) BAR_W);   // 52
+    private static final int HERO_W = 160;
+    private static final int HERO_H = Math.round(BAR_H * HERO_W / (float) BAR_W);   // 42
+
+    private static final Identifier ART_PROMO =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/promo_card.png");
+    private static final Identifier ART_CHARS =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bar_chars.png");
+    private static final Identifier ART_DRAGON =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bar_dragon.png");
 
     /** Held by reference: its message is empty, so it cannot be found by text. */
     private Button mHero;
@@ -82,7 +89,7 @@ public abstract class TitleScreenMixin extends Screen {
                well left of this, so the two cannot meet at any GUI scale - both are placed from
                this.width and this.height rather than from absolute pixels. */
             int x = this.width - HERO_W - 8;
-            int y = this.height - HERO_H - 8;
+            int y = this.height - HERO_H - 96;
 
             mHero = Button.builder(Component.literal(""),
                     b -> this.minecraft.setScreen(new FearClientScreen(this)))
@@ -98,6 +105,35 @@ public abstract class TitleScreenMixin extends Screen {
             int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     BG[frame], 0, 0, 0, 0, this.width, this.height, 640, 360);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * The other three designs, each in a zone this screen leaves empty.
+     *
+     * <p>Every size is a fraction of this.width or this.height. Absolute numbers are what made the
+     * last attempt fill the screen: this.width is in GUI units, and on this phone that is about 725
+     * while the display is 1560 pixels, so a literal 760 was the whole screen.
+     */
+    @Inject(method = "render", at = @At("RETURN"))
+    private void fearArtPanels(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        try {
+            int w = this.width, h = this.height;
+
+            // characters bar, top-left, above the launcher's control pads
+            int cw = Math.round(w * 0.36f), chh = Math.round(cw / 9.42f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    ART_CHARS, 8, Math.round(h * 0.18f), 0, 0, cw, chh, 1658, 176);
+
+            // promo card, under the menu column
+            int pw = Math.round(w * 0.39f), phh = Math.round(pw / 4.08f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    ART_PROMO, (w - pw) / 2, h - phh - 8, 0, 0, pw, phh, 1720, 422);
+
+            // red dragon bar, bottom-right, clear of the promo card and of the menu
+            int dw = Math.round(w * 0.30f), dhh = Math.round(dw / 4.4f);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                    ART_DRAGON, w - dw - 8, h - dhh - 8, 0, 0, dw, dhh, 1700, 386);
         } catch (Throwable ignored) {}
     }
 
