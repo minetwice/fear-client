@@ -45,6 +45,10 @@ public abstract class TitleScreenMixin extends Screen {
 
     private static final Identifier BANNER =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/banner.png");
+    private static final Identifier FEAR_BTN =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/fear_btn.png");
+    private static final Identifier FEAR_BTN_FIRE =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/fear_btn_fire.png");
     private static final Identifier DRAGON =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon.png");
     private static final Identifier CHARS =
@@ -154,6 +158,24 @@ public abstract class TitleScreenMixin extends Screen {
                 g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                         CHARS, third.getX() + 4, third.getY() + 1,
                         0, 0, 62, 35, 124, 70);
+            }
+
+            /* The Fear Client button gets the reference's own dragon button drawn over it - the
+               resting dragon, and the fire-breathing one under the cursor. A sprite is global, so
+               this is the only way one button can look different from the rest. */
+            for (GuiEventListener child : this.children()) {
+                if (!(child instanceof Button b)) continue;
+                if (!"Fear Client".equals(b.getMessage().getString())) continue;
+
+                boolean hot = mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
+                        && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
+
+                int bw = 132, bh = 96;
+                int bx = b.getX() - 18;
+                int by = b.getY() - 74;
+
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        hot ? FEAR_BTN_FIRE : FEAR_BTN, bx, by, 0, 0, bw, bh, bw, bh);
             }
 
             // promo card, bottom
