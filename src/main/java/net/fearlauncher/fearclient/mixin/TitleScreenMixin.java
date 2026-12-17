@@ -57,13 +57,19 @@ public abstract class TitleScreenMixin extends Screen {
     @Inject(method = "init", at = @At("RETURN"))
     private void fearLayout(CallbackInfo ci) {
         try {
+            /* Only vanilla's own menu buttons. The title screen also carries Debug, Chat, Keyboard,
+               Tab and Mouse from the launcher, plus whatever mods add, and sweeping all of them into
+               the rhythm is what collapsed them into each other. Vanilla's are the 200x20 ones. */
             List<Button> buttons = new ArrayList<>();
             for (GuiEventListener child : this.children()) {
-                if (child instanceof Button b) buttons.add(b);
+                if (child instanceof Button b
+                        && b.getWidth() == 200 && b.getHeight() == 20) {
+                    buttons.add(b);
+                }
             }
 
             int left = (this.width - W) / 2;
-            int y = this.height / 2 - 30;
+            int y = this.height / 2 - 44;
 
             int i = 0;
             while (i < buttons.size()) {
@@ -125,7 +131,7 @@ public abstract class TitleScreenMixin extends Screen {
             g.pose().popMatrix();
 
             // promo card, bottom
-            int pw = W, px = (w - pw) / 2, py = h - 84;
+            int pw = W, px = (w - pw) / 2, py = h - 74;
             FearTheme.promo(g, px, py, pw, 40);
             FearTheme.text(g, this.font, "SUPPORT FEAR LAUNCHER", px + 48, py + 8, FearTheme.TEXT);
             FearTheme.text(g, this.font, "renderer built in - open Fear Client",
