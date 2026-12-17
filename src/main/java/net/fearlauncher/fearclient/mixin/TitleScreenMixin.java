@@ -32,13 +32,13 @@ import java.util.List;
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin extends Screen {
 
-    private static final Identifier[] BG = {
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_1.png"),
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_2.png"),
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_3.png"),
-            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_4.png")
-    };
-    private static final long FRAME_MS = 400L;
+    private static final Identifier BG =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/bg_castle.png");
+
+    /** One sweep across every button, then a pause before the next. */
+    private static final long SHINE_PERIOD_MS = 2600L;
+    private static final int SHINE_HALF = 22;      // half-width of the band, in pixels
+    private static final int SHINE_STEP = 2;
 
     /** Per-button art, in menu order: Singleplayer, Multiplayer, Realms, Mods. */
     private static final Identifier[] BTN_ART = {
@@ -97,10 +97,34 @@ public abstract class TitleScreenMixin extends Screen {
     @Inject(method = "renderBackground", at = @At("RETURN"))
     private void fearBackdrop(GuiGraphics g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         try {
-            int frame = (int) ((System.currentTimeMillis() / FRAME_MS) % BG.length);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                    BG[frame], 0, 0, 0, 0, this.width, this.height, 640, 360);
+                    BG, 0, 0, 0, 0, this.width, this.height, 640, 360);
         } catch (Throwable ignored) {}
+    }
+
+    /**
+     * A band of light travelling left to right across a button.
+     *
+     * <p>Built from vertical fills rather than a shader or a texture: a shader needs the render
+     * pipeline this version exposes and a texture would have to be generated per width. Twelve
+     * strips at two pixels each is cheap and reads as a sweep at this size.
+     */
+    private void shine(GuiGraphics g, Button b, long now) {
+        float phase = (now % SHINE_PERIOD_MS) / (float) SHINE_PERIOD_MS;
+        int bandX = b.getX() - SHINE_HALF
+                + Math.round((b.getWidth() + SHINE_HALF * 2) * phase);
+
+        for (int off = -SHINE_HALF; off <= SHINE_HALF; off += SHINE_STEP) {
+            int x = bandX + off;
+            if (x < b.getX() || x >= b.getX() + b.getWidth()) continue;
+
+            // brightest at the band's centre, fading to nothing at its edges
+            int alpha = 0x34 - Math.abs(off) * 0x34 / SHINE_HALF;
+            if (alpha <= 2) continue;
+
+            g.fill(x, b.getY(), Math.min(x + SHINE_STEP, b.getX() + b.getWidth()),
+                    b.getY() + b.getHeight(), (alpha << 24) | 0xFFFFFF);
+        }
     }
 
     @Inject(method = "render", at = @At("RETURN"))
@@ -123,6 +147,10 @@ public abstract class TitleScreenMixin extends Screen {
                         BTN_ART[i], b.getX(), b.getY(), 0, 0,
                         b.getWidth(), b.getHeight(), 1700, 300);
             }
+
+            // the sweep, over every button including the ones without their own art
+            long now = System.currentTimeMillis();
+            for (Button b : menu) shine(g, b, now);
 
             // the mark at the bottom
             int lw = Math.round(w * 0.44f), lh = Math.round(lw / 3.38f);
