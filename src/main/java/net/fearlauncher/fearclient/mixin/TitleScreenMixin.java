@@ -49,9 +49,9 @@ public abstract class TitleScreenMixin extends Screen {
     private static final long FRAME_MS = 400L;
 
     /** Column geometry, as fractions of the screen. */
-    private static final float COL_X = 0.13f, COL_W = 0.74f;
-    private static final float ROW_TOP = 0.30f;
-    private static final int BTN_H = 20, GAP = 8;
+    private static final float COL_X = 0.22f, COL_W = 0.56f;
+    private static final float ROW_TOP = 0.31f;
+    private static final int BTN_H = 16, GAP = 6;
 
     protected TitleScreenMixin(Component title) { super(title); }
 
