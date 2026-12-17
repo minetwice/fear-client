@@ -54,9 +54,9 @@ public abstract class TitleScreenMixin extends Screen {
        curl over the top bevel and the right cap stay in front of it. 520 sits below the bar's top
        edge (400) and above the baked residue (560..584): anything higher would leave those overlaps
        hidden behind the frame, anything lower would bring the residue back. */
-    /* 555 is min(tail tip, 555): the baked residue starts at 560, so this takes as much of the
-       tail as possible without letting any of it through. */
-    private static final int FRONT_CLIP_Y = 555;
+    /* 548: the baked residue starts at 560, so this leaves 12px of margin for rounding at the
+       scissor edge while still taking the tail as far down as it goes. */
+    private static final int FRONT_CLIP_Y = 548;
 
     /* Padding taken from the dragons' bounding boxes, not guessed: fire reaches canvas y=212 and
        x=0, the bar's top is 400 and its right edge 706, so the overlay sticks out above and left of
@@ -230,18 +230,13 @@ public abstract class TitleScreenMixin extends Screen {
 
                 // pass 1: the whole overlay. The bottom is clamped to the button so the residue
                 // cannot peek below it; top and left are allowed out, because the dragon lives there.
-                int drawH = Math.min(ovH, b.getHeight() + Math.round(BAR_Y0 * sc));
+                // ovY + this == b.y + b.h exactly, because ovY is b.y - BAR_Y0*sc
+                int drawH = Math.round((BAR_Y0 + BAR_H) * sc);
                 g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                         tex, ovX, ovY, 0, 0, ovW, drawH, OV_W, OV_H);
 
                 // pass 2: the frame over it, which covers the baked bar and its residue
                 nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
-
-                /* The label, left of the dragon. The button's own message is empty because a
-                   centred one sat underneath the dragon on the top-right. */
-                g.drawString(this.font, "Fear Client",
-                        b.getX() + 10, b.getY() + (b.getHeight() - 8) / 2,
-                        0xFFF5EDED, false);
 
                 /* pass 3: the overlay from canvas 0 down to FRONT_CLIP_Y, drawn again over the
                    frame so paws, claws and the tail stay in front of it. The clip starts at ovY,
@@ -250,11 +245,17 @@ public abstract class TitleScreenMixin extends Screen {
                 int clipH = Math.round(FRONT_CLIP_Y * sc);
                 if (clipH > 0) {
                     g.enableScissor(ovX - padLeft, ovY,
-                            ovX + Math.round(BAR_W * sc) + padRight, ovY + clipH);
+                            ovX + wantW + padRight, ovY + clipH);
                     g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                             tex, ovX, ovY, 0, 0, ovW, clipH, OV_W, OV_H);
                     g.disableScissor();
                 }
+
+                /* The label last, so the flaming dragon on hover cannot cover it. The button's own
+                   message is empty - a centred one sat underneath the dragon on the top-right. */
+                g.drawString(this.font, "Fear Client",
+                        b.getX() + 10, b.getY() + (b.getHeight() - 8) / 2,
+                        0xFFF5EDED, false);
             }
         } catch (Throwable ignored) {}
     }
