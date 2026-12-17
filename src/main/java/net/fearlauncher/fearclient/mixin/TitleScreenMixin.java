@@ -191,11 +191,18 @@ public abstract class TitleScreenMixin extends Screen {
                    residue is hidden instead of removed, and the tail outside the frame stays. */
                 float sc = b.getHeight() / (float) BAR_H;
 
+                /* The bar is 706 wide at this scale. If the button is not that wide - a resize, a
+                   different GUI scale, a wider row - the bar would sit left of the button and the
+                   dragon would drift into the middle. Clamp the hero button to the bar's width
+                   first, then anchor on the right edge, which is where the dragon sits. */
+                int wantW = Math.round(BAR_W * sc);
+                if (Math.abs(b.getWidth() - wantW) > 4) {
+                    b.setWidth(wantW);
+                    b.setX(this.width - wantW - 6);
+                }
+
                 int ovW = Math.round(OV_W * sc), ovH = Math.round(OV_H * sc);
-                /* Position from barCanvasRect, not from the perch: the frame has to cover the
-                   baked bar exactly, so the bar's own rectangle is what is aligned to the button.
-                   The perch only describes where the dragon sits on that bar. */
-                int ovX = b.getX() - Math.round(BAR_X0 * sc);
+                int ovX = b.getX() + b.getWidth() - Math.round(BAR_W * sc);
                 int ovY = b.getY() - Math.round(BAR_Y0 * sc);
 
                 Identifier tex = hot ? DRAGON_FIRE : DRAGON_IDLE;
@@ -207,11 +214,16 @@ public abstract class TitleScreenMixin extends Screen {
                 // pass 2: the frame over it, which covers the baked bar and its residue
                 nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
 
-                // pass 3: only the dragon above the bar's top edge, so paws and chest stay in front
+                /* pass 3: the overlay from canvas 0 down to FRONT_CLIP_Y, drawn again over the
+                   frame so paws, claws and the tail stay in front of it. The clip starts at ovY,
+                   not at b.y - the overlay's own origin is 400 canvas pixels above the button, so
+                   clipping from b.y cut the top of the dragon off and let the bottom through. */
                 int clipH = Math.round(FRONT_CLIP_Y * sc);
                 if (clipH > 0) {
+                    g.enableScissor(ovX, ovY, ovX + ovW, ovY + clipH);
                     g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                             tex, ovX, ovY, 0, 0, ovW, clipH, OV_W, OV_H);
+                    g.disableScissor();
                 }
             }
         } catch (Throwable ignored) {}
