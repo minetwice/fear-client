@@ -125,7 +125,7 @@ public abstract class TitleScreenMixin extends Screen {
             // promo card, under the last row
             /* Sized from the height left under the last row, not from the column width: at column
                width the card was 131 tall, started above the last row and overlapped it. */
-            int ph = Math.round(h * 0.36f), pw = Math.round(ph * 4.08f);
+            int ph = Math.round(h * 0.33f), pw = Math.round(ph * 4.08f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     PROMO, left + (colW - pw) / 2, h - ph - 6, 0, 0, pw, ph, 1720, 422);
         } catch (Throwable ignored) {}
