@@ -126,7 +126,9 @@ public abstract class TitleScreenMixin extends Screen {
                     ART_CHARS, 8, Math.round(h * 0.18f), 0, 0, cw, chh, 1658, 176);
 
             // promo card, under the menu column
-            int pw = Math.round(w * 0.39f), phh = Math.round(pw / 4.08f);
+            /* 0.36, not 0.39: at 0.39 the card's right edge met the red dragon bar's left edge and
+               the two overlapped by about three units. */
+            int pw = Math.round(w * 0.36f), phh = Math.round(pw / 4.08f);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                     ART_PROMO, (w - pw) / 2, h - phh - 8, 0, 0, pw, phh, 1720, 422);
 
