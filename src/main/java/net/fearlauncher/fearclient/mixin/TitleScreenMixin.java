@@ -54,7 +54,15 @@ public abstract class TitleScreenMixin extends Screen {
        curl over the top bevel and the right cap stay in front of it. 520 sits below the bar's top
        edge (400) and above the baked residue (560..584): anything higher would leave those overlaps
        hidden behind the frame, anything lower would bring the residue back. */
-    private static final int FRONT_CLIP_Y = 520;
+    /* 555 is min(tail tip, 555): the baked residue starts at 560, so this takes as much of the
+       tail as possible without letting any of it through. */
+    private static final int FRONT_CLIP_Y = 555;
+
+    /* Padding taken from the dragons' bounding boxes, not guessed: fire reaches canvas y=212 and
+       x=0, the bar's top is 400 and its right edge 706, so the overlay sticks out above and left of
+       the button. A scissor clamped to the button rect would cut the flame and the horns. */
+    private static final int DRAGON_MIN_Y = 212, DRAGON_MIN_X = 0;
+    private static final int DRAGON_MAX_X = 700, DRAGON_MAX_Y = 583;
 
     private static final int COL_W   = 300;
     private static final int CTA_H   = 30;
@@ -105,9 +113,15 @@ public abstract class TitleScreenMixin extends Screen {
 
             /* Bottom-right: the launcher puts Debug, Chat, Keyboard, Tab and Mouse along the top,
                so this corner is the one that is free on every screen size. */
-            this.addRenderableWidget(Button.builder(Component.literal("Fear Client"),
+            /* The dragon reaches ~40px above the bar, so the hero row reserves that plus a gap -
+               otherwise it collides with whatever is above it. The label is drawn by hand, left of
+               the dragon, because a centred one sits underneath it. */
+            int heroX = (this.width - FEAR_W) / 2;
+            int heroY = this.height - FEAR_H - Math.max(12, Math.round(188 * (FEAR_H / (float) BAR_H))) - 8;
+
+            this.addRenderableWidget(Button.builder(Component.literal(""),
                     btn -> this.minecraft.setScreen(new FearClientScreen(this)))
-                    .bounds(this.width - FEAR_W - 6, this.height - FEAR_H - 6, FEAR_W, FEAR_H)
+                    .bounds(heroX, heroY, FEAR_W, FEAR_H)
                     .build());
         } catch (Throwable ignored) {}
     }
@@ -197,8 +211,10 @@ public abstract class TitleScreenMixin extends Screen {
                    first, then anchor on the right edge, which is where the dragon sits. */
                 int wantW = Math.round(BAR_W * sc);
                 if (Math.abs(b.getWidth() - wantW) > 4) {
+                    // keep the column's centred X; shoving it to the right edge would break the row
+                    int centre = b.getX() + b.getWidth() / 2;
                     b.setWidth(wantW);
-                    b.setX(this.width - wantW - 6);
+                    b.setX(Math.max(4, Math.min(this.width - wantW - 4, centre - wantW / 2)));
                 }
 
                 int ovW = Math.round(OV_W * sc), ovH = Math.round(OV_H * sc);
@@ -207,9 +223,16 @@ public abstract class TitleScreenMixin extends Screen {
 
                 Identifier tex = hot ? DRAGON_FIRE : DRAGON_IDLE;
 
-                // pass 1: the whole overlay
+                int padTop    = Math.round((BAR_Y0 - DRAGON_MIN_Y) * sc);
+                int padLeft   = Math.round(Math.max(0, BAR_X0 - DRAGON_MIN_X) * sc) + 2;
+                int padRight  = Math.round(Math.max(0, DRAGON_MAX_X - BAR_W) * sc) + 2;
+                int padBottom = Math.round(Math.max(0, DRAGON_MAX_Y - (BAR_Y0 + BAR_H)) * sc) + 2;
+
+                // pass 1: the whole overlay. The bottom is clamped to the button so the residue
+                // cannot peek below it; top and left are allowed out, because the dragon lives there.
+                int drawH = Math.min(ovH, b.getHeight() + Math.round(BAR_Y0 * sc));
                 g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
-                        tex, ovX, ovY, 0, 0, ovW, ovH, OV_W, OV_H);
+                        tex, ovX, ovY, 0, 0, ovW, drawH, OV_W, OV_H);
 
                 // pass 2: the frame over it, which covers the baked bar and its residue
                 nineSlice(g, b.getX(), b.getY(), b.getWidth(), b.getHeight());
@@ -220,7 +243,8 @@ public abstract class TitleScreenMixin extends Screen {
                    clipping from b.y cut the top of the dragon off and let the bottom through. */
                 int clipH = Math.round(FRONT_CLIP_Y * sc);
                 if (clipH > 0) {
-                    g.enableScissor(ovX, ovY, ovX + ovW, ovY + clipH);
+                    g.enableScissor(ovX - padLeft, ovY,
+                            ovX + Math.round(BAR_W * sc) + padRight, ovY + clipH);
                     g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
                             tex, ovX, ovY, 0, 0, ovW, clipH, OV_W, OV_H);
                     g.disableScissor();
