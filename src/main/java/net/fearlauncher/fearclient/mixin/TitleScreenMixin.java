@@ -45,6 +45,10 @@ public abstract class TitleScreenMixin extends Screen {
 
     private static final Identifier BANNER =
             Identifier.fromNamespaceAndPath("fearclient", "textures/gui/banner.png");
+    private static final Identifier DRAGON =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/dragon.png");
+    private static final Identifier CHARS =
+            Identifier.fromNamespaceAndPath("fearclient", "textures/gui/chars.png");
 
     private static final int W       = 300;
     private static final int CTA_H   = 28;
@@ -129,6 +133,28 @@ public abstract class TitleScreenMixin extends Screen {
                     (int) ((bx + (bw - tw * 1.6f) / 2) / 1.6f), (int) ((by + 96) / 1.6f),
                     FearTheme.TEXT);
             g.pose().popMatrix();
+
+            /* The dragon sits on the top-right corner of the first button and the characters on the
+               left of the third, which is where the reference puts them - they are part of the
+               layout, not decoration on every button. */
+            List<Button> laid = new ArrayList<>();
+            for (GuiEventListener child : this.children()) {
+                if (child instanceof Button b && b.getWidth() > 0) laid.add(b);
+            }
+            laid.sort((x, y2) -> Integer.compare(x.getY(), y2.getY()));
+
+            if (laid.size() > 0) {
+                Button first = laid.get(0);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        DRAGON, first.getX() + first.getWidth() - 52, first.getY() - 46,
+                        0, 0, 52, 48, 106, 98);
+            }
+            if (laid.size() > 2) {
+                Button third = laid.get(2);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        CHARS, third.getX() + 4, third.getY() + 1,
+                        0, 0, 62, 35, 124, 70);
+            }
 
             // promo card, bottom
             int pw = W, px = (w - pw) / 2, py = h - 74;
