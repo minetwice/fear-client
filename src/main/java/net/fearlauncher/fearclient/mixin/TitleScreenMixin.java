@@ -107,7 +107,7 @@ public abstract class TitleScreenMixin extends Screen {
                so this corner is the one that is free on every screen size. */
             this.addRenderableWidget(Button.builder(Component.literal("Fear Client"),
                     btn -> this.minecraft.setScreen(new FearClientScreen(this)))
-                    .bounds(this.width - FEAR_W - 6, this.height - FEAR_H - 6, FEAR_W, 20)
+                    .bounds(this.width - FEAR_W - 6, this.height - FEAR_H - 6, FEAR_W, FEAR_H)
                     .build());
         } catch (Throwable ignored) {}
     }
